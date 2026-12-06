@@ -2,8 +2,9 @@
 // Layout commun : <head>, polices, bandeau TLP, en-tête, contenu, pied de page.
 import { Font } from "astro:assets";
 import BandeauTlp from "../components/BandeauTlp.astro";
-import EnTete, { type LienNav } from "../components/EnTete.astro";
+import EnTete from "../components/EnTete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import { rubriquesVisibles } from "../lib/contenu";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/code.css";
@@ -16,9 +17,11 @@ interface Props {
 const { titre, description } = Astro.props;
 const titreComplet = titre === "Trame" ? titre : `${titre} · Trame`;
 
-// Rubriques de la navigation : vide tant qu'aucune n'a de contenu publié.
-// Le calcul conditionnel arrive avec la page d'accueil (feat/accueil).
-const liens: LienNav[] = [];
+// Navigation : seulement les rubriques qui ont du contenu publié.
+const liens = (await rubriquesVisibles()).map(({ href, id }) => ({
+  href,
+  label: id,
+}));
 ---
 
 <html lang="fr">

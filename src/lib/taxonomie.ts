@@ -7,3 +7,11 @@ export type Theme = (typeof THEMES)[number];
 
 export const TYPES = ["article", "note", "simulation"] as const;
 export type TypeContenu = (typeof TYPES)[number];
+
+/** Libellés affichés (étiquettes, filtres). */
+export const LIBELLES_THEMES: Record<Theme, string> = {
+  reseau: "Réseau",
+  cyber: "Cyber",
+  infra: "Infra",
+  gouvernance: "Gouvernance",
+};
