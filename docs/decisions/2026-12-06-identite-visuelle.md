@@ -21,7 +21,7 @@ contenu fictif).
 - **Polices** : les cinq du design (Chakra Petch, IBM Plex Sans, IBM Plex Mono, Source Serif 4,
   Caveat), via l'API Fonts d'Astro et le fournisseur Fontsource : téléchargées au build, servies
   depuis notre domaine. Aucune dépendance npm, aucune requête tierce côté visiteur. Graisses
-  limitées à celles du design (~284 Ko au total, 13 fichiers).
+  limitées à celles du design (~324 Ko au total, 14 fichiers, italique de Source Serif 4 compris).
   Source : https://docs.astro.build/en/guides/fonts/
 - `<Font />` produit un `<style>` inline par famille ; la CSP générée par Astro en contient les
   hashes (vérifié sur le build : 5 blocs, 5 hashes concordants).
