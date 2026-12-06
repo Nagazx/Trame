@@ -45,6 +45,7 @@ const refuse = (raison) => {
 // séparés par les opérateurs shell. Le message d'un `git commit -m "… push … main"` reste
 // dans le segment du commit et n'est donc jamais lu comme une refspec.
 const segments = command
+  .replace(/\\\r?\n/g, "") // continuation de ligne : `git pu\<LF>sh` = `git push`
   .replace(/["'`]/g, " ")
   .split(/[;&|()\n]+/)
   .map((s) => s.trim().split(/\s+/).filter(Boolean));
@@ -79,6 +80,12 @@ if (relevant.length === 0) process.exit(0);
 
 for (const { sub, args } of relevant) {
   if (sub !== "push") continue;
+
+  // Expansion shell ($VAR, $(…)) : la cible réelle est inconnue ici → refuser par prudence.
+  if (args.some((a) => a.includes("$")))
+    refuse(
+      "`git push` avec expansion shell non vérifiable, écris la branche en clair",
+    );
 
   const positional = [];
   for (let k = 0; k < args.length; k++) {
