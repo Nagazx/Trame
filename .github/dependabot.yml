@@ -8,6 +8,11 @@ updates:
     groups:
       dev-tooling:
         dependency-type: development
+    ignore:
+      # TypeScript 7 n'expose pas d'API : typescript-eslint (<6.1) et @astrojs/check (^5 || ^6)
+      # ne le supportent pas. À retirer quand ils l'annonceront.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
