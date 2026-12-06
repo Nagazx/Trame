@@ -1,0 +1,150 @@
+---
+// En-tête : logo « pile OSI » et navigation en ./chemin.
+// La liste des liens est fournie par le layout : une rubrique n'y figure que si elle contient
+// du contenu publié (AGENTS.md). Liste vide → pas de <nav>.
+export interface LienNav {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  liens: LienNav[];
+}
+
+const { liens } = Astro.props;
+const chemin = Astro.url.pathname;
+// 7 barres = les 7 couches OSI ; la première (couche 7) est en corail.
+const couches = [7, 6, 5, 4, 3, 2, 1];
+---
+
+<header class="entete">
+  <div class="conteneur ligne">
+    <a class="logo" href="/">
+      <span class="pile" aria-hidden="true">
+        {couches.map((c) => (
+          <span class:list={["couche", { haute: c === 7 }]} />
+        ))}
+      </span>
+      <span class="nom">
+        <span class="titre">Trame</span>
+        <span class="sous-titre">carnet d'ingénieur</span>
+      </span>
+    </a>
+    {liens.length > 0 && (
+      <nav aria-label="Navigation principale">
+        <ul class="liens">
+          {liens.map(({ href, label }) => (
+            <li>
+              <a
+                class="lien"
+                href={href}
+                aria-current={chemin.startsWith(href) ? "page" : undefined}
+              >
+                <span class="prefixe" aria-hidden="true">
+                  ./
+                </span>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</header>
+
+<style>
+  .entete {
+    border-bottom: var(--line-strong) solid var(--ink);
+    background: var(--bg);
+  }
+
+  .ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink);
+  }
+
+  .logo:hover {
+    color: var(--ink);
+  }
+
+  .pile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--line-strong);
+    width: 22px;
+  }
+
+  .couche {
+    display: block;
+    height: 3px;
+    background: var(--ink);
+  }
+
+  .couche.haute {
+    background: var(--coral);
+  }
+
+  .nom {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .titre {
+    font-family: var(--font-display);
+    font-size: var(--text-logo);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .sous-titre {
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .lien[aria-current="page"] {
+    text-decoration: underline 3px;
+    text-underline-offset: 6px;
+  }
+
+  .prefixe {
+    color: var(--green);
+  }
+</style>

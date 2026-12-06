@@ -1,16 +1,54 @@
 ---
+// Accueil provisoire : la page fidèle à la maquette arrive avec feat/accueil.
+import Base from "../layouts/Base.astro";
 ---
 
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-  </body>
-</html>
+<Base
+  titre="Trame"
+  description="Carnet d'ingénieur : réseau, cybersécurité, infrastructure et gouvernance."
+>
+  <section class="intro">
+    <p class="invite">
+      <span class="hote">root@trame</span>
+      <span class="chemin">:~$</span> cat README.md
+    </p>
+    <h1>
+      Trame
+      <span class="curseur" aria-hidden="true">
+        _
+      </span>
+    </h1>
+    <p class="chapo">Site en construction.</p>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-8);
+  }
+
+  .invite {
+    margin: 0 0 var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .hote {
+    color: var(--green);
+  }
+
+  .chemin {
+    color: var(--muted);
+  }
+
+  .curseur {
+    color: var(--green);
+    animation: clignote 1s steps(1) infinite;
+  }
+
+  .chapo {
+    margin: var(--space-5) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-lead);
+  }
+</style>

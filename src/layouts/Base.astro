@@ -1,0 +1,50 @@
+---
+// Layout commun : <head>, polices, bandeau TLP, en-tête, contenu, pied de page.
+import { Font } from "astro:assets";
+import BandeauTlp from "../components/BandeauTlp.astro";
+import EnTete, { type LienNav } from "../components/EnTete.astro";
+import PiedDePage from "../components/PiedDePage.astro";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/code.css";
+
+interface Props {
+  titre: string;
+  description: string;
+}
+
+const { titre, description } = Astro.props;
+const titreComplet = titre === "Trame" ? titre : `${titre} · Trame`;
+
+// Rubriques de la navigation : vide tant qu'aucune n'a de contenu publié.
+// Le calcul conditionnel arrive avec la page d'accueil (feat/accueil).
+const liens: LienNav[] = [];
+---
+
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{titreComplet}</title>
+    <Font cssVariable="--font-plex-sans" preload />
+    <Font cssVariable="--font-chakra" preload />
+    <Font cssVariable="--font-plex-mono" />
+    <Font cssVariable="--font-source-serif" />
+    <Font cssVariable="--font-caveat" />
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">
+      Aller au contenu
+    </a>
+    <BandeauTlp />
+    <EnTete liens={liens} />
+    <main id="contenu" class="conteneur">
+      <slot />
+    </main>
+    <PiedDePage />
+  </body>
+</html>
