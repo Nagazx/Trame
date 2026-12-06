@@ -82,6 +82,9 @@ export default defineConfig([
     plugins: { markdown },
     // GFM : cases à cocher, tableaux (modèle de PR, futurs articles).
     language: "markdown/gfm",
+    // Sans ça, le frontmatter YAML est lu comme du texte (titre setext, `[reseau]` vu comme
+    // référence de lien manquante). Source : README de @eslint/markdown, « Enabling Front Matter ».
+    languageOptions: { frontmatter: "yaml" },
     extends: ["markdown/recommended"],
   },
 ]);
