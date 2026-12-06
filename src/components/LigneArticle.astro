@@ -1,7 +1,7 @@
 ---
 // Entrée d'une liste d'articles : thème, type, durée de lecture, atelier associé, titre, résumé.
 import type { CollectionEntry } from "astro:content";
-import { minutesDeLecture } from "../lib/contenu";
+import { atelierAssocie, minutesDeLecture } from "../lib/contenu";
 import Etiquette from "./Etiquette.astro";
 
 interface Props {
@@ -9,7 +9,8 @@ interface Props {
 }
 
 const { article } = Astro.props;
-const { titre, description, theme, type, atelier, draft } = article.data;
+const { titre, description, theme, type, draft } = article.data;
+const atelier = await atelierAssocie(article);
 const minutes = minutesDeLecture(article.body);
 ---
 

@@ -52,7 +52,7 @@ const segments: Segment[] = [
       ISN serveur <b>{isnServeur}</b>
     </span>
     <span>
-      étape <b>3/5</b>
+      segment <b>3/3</b>
     </span>
   </p>
 </div>
@@ -121,13 +121,13 @@ const segments: Segment[] = [
 
   /* Segment en cours : trait plein jusqu'à la pastille, pointillés ensuite. */
   .en-cours .trait {
-    right: 45%;
+    right: calc(100% - var(--seq-pastille));
   }
 
   .en-cours::after {
     content: "";
     position: absolute;
-    left: 55%;
+    left: var(--seq-pastille);
     right: 0;
     top: 50%;
     border-top: var(--line-strong) dashed var(--border-input);
@@ -135,7 +135,7 @@ const segments: Segment[] = [
 
   .pastille {
     position: absolute;
-    left: 55%;
+    left: var(--seq-pastille);
     top: 50%;
     z-index: 1;
     padding: 0 var(--space-2);

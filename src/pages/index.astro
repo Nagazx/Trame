@@ -8,8 +8,10 @@ import Terminal from "../components/Terminal.astro";
 import { articlesPublies, rubriquesVisibles } from "../lib/contenu";
 
 const rubriques = await rubriquesVisibles();
-const derniers = (await articlesPublies()).slice(0, 3);
-const aRubrique = (id: string): boolean => rubriques.some((r) => r.id === id);
+const articles = rubriques.find((r) => r.id === "articles");
+const ateliers = rubriques.find((r) => r.id === "ateliers");
+// Les derniers articles ne s'affichent que si la rubrique (et donc ses pages) existe.
+const derniers = articles ? (await articlesPublies()).slice(0, 3) : [];
 ---
 
 <Base
@@ -33,15 +35,15 @@ const aRubrique = (id: string): boolean => rubriques.some((r) => r.id === id);
         ateliers interactifs pour voir chaque échange s'animer avec vos propres
         valeurs.
       </p>
-      {(aRubrique("articles") || aRubrique("ateliers")) && (
+      {(articles ?? ateliers) && (
         <div class="actions">
-          {aRubrique("articles") && (
-            <a class="bouton principal" href="/articles">
+          {articles && (
+            <a class="bouton principal" href={articles.href}>
               Lire les articles
             </a>
           )}
-          {aRubrique("ateliers") && (
-            <a class="bouton secondaire" href="/ateliers">
+          {ateliers && (
+            <a class="bouton secondaire" href={ateliers.href}>
               Ouvrir un atelier
             </a>
           )}
@@ -68,7 +70,7 @@ const aRubrique = (id: string): boolean => rubriques.some((r) => r.id === id);
     </section>
   )}
 
-  {derniers.length > 0 && (
+  {articles && derniers.length > 0 && (
     <section class="derniers" aria-labelledby="titre-derniers">
       <div class="entete-section">
         <h2 id="titre-derniers">
@@ -77,7 +79,7 @@ const aRubrique = (id: string): boolean => rubriques.some((r) => r.id === id);
           </span>{" "}
           Derniers articles
         </h2>
-        <a href="/articles">Tous les articles →</a>
+        <a href={articles.href}>Tous les articles →</a>
       </div>
       {derniers.map((article) => (
         <LigneArticle article={article} />

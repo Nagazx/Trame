@@ -18,9 +18,9 @@ const { titre, description } = Astro.props;
 const titreComplet = titre === "Trame" ? titre : `${titre} · Trame`;
 
 // Navigation : seulement les rubriques qui ont du contenu publié.
-const liens = (await rubriquesVisibles()).map(({ href, id }) => ({
+const liens = (await rubriquesVisibles()).map(({ href, label }) => ({
   href,
-  label: id,
+  label,
 }));
 ---
 

@@ -93,6 +93,7 @@
   --icon-size: 22px;
   --seq-actor: 88px; /* colonnes Client / Serveur du schéma de séquence */
   --seq-row: 56px; /* hauteur d'un segment */
+  --seq-pastille: 55%; /* position de la pastille du segment en cours */
   --arrow-head: 10px;
   --arrow-half: 6px;
   --icon-stroke: 2;
