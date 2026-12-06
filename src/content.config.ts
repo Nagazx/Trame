@@ -7,19 +7,20 @@ import { THEMES, TYPES } from "./lib/taxonomie";
 
 // Un atelier = une page interactive accessible directement (/ateliers/<id>).
 // L'id est le nom du fichier : src/content/ateliers/chiffrement-aes.md → "chiffrement-aes".
+// Pattern `*.md` sans sous-dossiers : un id avec « / » ne passerait pas une route [id].
 // Le texte Markdown sert d'introduction ; le composant interactif viendra avec l'étape ateliers.
 const ateliers = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/ateliers" }),
+  loader: glob({ pattern: "*.md", base: "./src/content/ateliers" }),
   schema: z.object({
-    nom: z.string().min(1),
-    description: z.string().min(1),
+    nom: z.string().trim().min(1),
+    description: z.string().trim().min(1).max(160),
     theme: z.enum(THEMES),
     draft: z.boolean().default(false),
   }),
 });
 
 const articles = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/articles" }),
+  loader: glob({ pattern: "*.md", base: "./src/content/articles" }),
   schema: z
     .object({
       titre: z.string().trim().min(1),
@@ -28,11 +29,13 @@ const articles = defineCollection({
       description: z.string().trim().min(1).max(160),
       theme: z.enum(THEMES),
       type: z.enum(TYPES),
-      // YAML `2026-12-06` → Date. coerce accepte aussi une chaîne ISO.
-      publie: z.coerce.date(),
-      misAJour: z.coerce.date().optional(),
+      // YAML `2026-12-06` (sans guillemets) → Date à minuit UTC : l'affichage devra formater
+      // avec timeZone: "UTC", sinon la date recule d'un jour à l'ouest de Greenwich.
+      // z.date() et non z.coerce.date() : coerce transformerait `publie:` vide (null) en 1970.
+      publie: z.date(),
+      misAJour: z.date().optional(),
       draft: z.boolean().default(false),
-      // Normalisés en minuscules : « WireGuard » et « wireguard » = un seul tag.
+      // Normalisés en minuscules puis dédoublonnés : « WireGuard » et « wireguard » = un tag.
       tags: z
         .array(
           z
@@ -41,6 +44,7 @@ const articles = defineCollection({
             .min(1)
             .transform((t) => t.toLowerCase()),
         )
+        .transform((ts) => [...new Set(ts)])
         .default([]),
       // id d'un fichier de src/content/ateliers/. Attention : un id inexistant est seulement
       // journalisé ([ERROR] Invalid content reference), le build réussit quand même (testé,

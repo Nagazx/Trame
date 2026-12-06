@@ -30,5 +30,10 @@ Un atelier doit être accessible directement et depuis l'article qui le présent
 - Les pages d'articles (étape suivante) doivent résoudre `atelier` avec `getEntry()` et lever une
   erreur si le résultat est `undefined`, sinon un lien cassé partirait en production
   ([doc `getEntry()`](https://docs.astro.build/en/reference/modules/astro-content/#getentry)).
+- Elles doivent aussi refuser un atelier en `draft` lié depuis un article publié : `getEntry()`
+  le renvoie, mais sa page n'est pas générée (lien mort).
+- Dates : `publie` et `misAJour` sont des `Date` YAML à minuit UTC, à formater avec
+  `timeZone: "UTC"`. Une date vide ou entre guillemets est refusée au build.
+- Fichiers à plat (`*.md`) : l'id d'une entrée est son nom de fichier, sans « / ».
 - Les entrées d'exemple sont en `draft: true` avec la mention « brouillon » ; les pages devront
   filtrer `draft` à la génération.
