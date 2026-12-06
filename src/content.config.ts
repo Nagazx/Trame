@@ -1,11 +1,8 @@
 // Collections de contenu : articles et ateliers.
 // Doc : https://docs.astro.build/en/guides/content-collections/
-// TODO(human) : supprimer les deux eslint-disable ci-dessous une fois le schéma articles écrit.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- `reference` servira au schéma articles
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- `TYPES` servira au schéma articles
 import { THEMES, TYPES } from "./lib/taxonomie";
 
 // Un atelier = une page interactive accessible directement (/ateliers/<id>).
@@ -23,28 +20,39 @@ const ateliers = defineCollection({
 
 const articles = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/articles" }),
-  // TODO(human) : écrire le schéma d'un article. Champs attendus :
-  //
-  //   titre        texte non vide
-  //   description  résumé (listes + <meta name="description">), non vide, 160 caractères max
-  //   theme        un seul thème parmi THEMES
-  //   type         parmi TYPES
-  //   publie       date de publication
-  //   misAJour     date de mise à jour, optionnelle
-  //   draft        booléen, faux par défaut
-  //   tags         liste de textes, optionnelle (liste vide par défaut)
-  //   atelier      lien optionnel vers une entrée de la collection `ateliers`
-  //   homelab      booléen, faux par défaut
-  //
-  // Indices :
-  //   - le frontmatter YAML donne des chaînes pour les dates : z.coerce.date() les convertit ;
-  //   - `reference("ateliers")` valide l'id et le type (déjà importé) ;
-  //   - bonus : refuser un `misAJour` antérieur à `publie` avec .refine() sur l'objet entier,
-  //     en donnant `path: ["misAJour"]` pour que l'erreur pointe le bon champ ;
-  //   - bonus : normaliser les tags en minuscules avec .transform().
-  // Vérifier ensuite : npm run check && npm run build (l'exemple doit passer), puis
-  // casser volontairement l'exemple (theme: "foo", atelier: "inexistant") : le build doit échouer.
-  schema: z.object({}),
+  schema: z
+    .object({
+      titre: z.string().trim().min(1),
+      // Affiché dans les listes et en <meta name="description"> : au-delà de ~160 caractères,
+      // les moteurs de recherche le tronquent.
+      description: z.string().trim().min(1).max(160),
+      theme: z.enum(THEMES),
+      type: z.enum(TYPES),
+      // YAML `2026-12-06` → Date. coerce accepte aussi une chaîne ISO.
+      publie: z.coerce.date(),
+      misAJour: z.coerce.date().optional(),
+      draft: z.boolean().default(false),
+      // Normalisés en minuscules : « WireGuard » et « wireguard » = un seul tag.
+      tags: z
+        .array(
+          z
+            .string()
+            .trim()
+            .min(1)
+            .transform((t) => t.toLowerCase()),
+        )
+        .default([]),
+      // id d'un fichier de src/content/ateliers/. Attention : un id inexistant est seulement
+      // journalisé ([ERROR] Invalid content reference), le build réussit quand même (testé,
+      // Astro 7.4.14). Les pages devront résoudre la référence avec getEntry() et lever une
+      // erreur si elle renvoie undefined.
+      atelier: reference("ateliers").optional(),
+      homelab: z.boolean().default(false),
+    })
+    .refine((a) => !a.misAJour || a.misAJour >= a.publie, {
+      error: "misAJour ne peut pas précéder publie",
+      path: ["misAJour"],
+    }),
 });
 
 export const collections = { articles, ateliers };
