@@ -1,0 +1,39 @@
+---
+// Bandeau TLP (Traffic Light Protocol) : tout le site est en diffusion libre.
+// Le hash du commit déployé (prévu par le design) viendra avec l'étape déploiement.
+---
+
+<div class="bandeau">
+  <div class="conteneur ligne">
+    <span>
+      <span class="tlp">TLP:CLEAR</span> diffusion libre
+    </span>
+  </div>
+</div>
+
+<style>
+  .bandeau {
+    background: var(--topbar);
+    border-bottom: var(--line) solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .ligne {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-1);
+  }
+
+  .tlp {
+    margin-right: var(--space-2);
+    padding: 0 var(--space-2);
+    border: var(--line) solid var(--tlp-clear);
+    color: var(--tlp-clear);
+    font-weight: 600;
+  }
+</style>

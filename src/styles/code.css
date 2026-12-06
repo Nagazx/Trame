@@ -1,0 +1,72 @@
+/* Code : blocs façon terminal et coloration Prism (classes .token.*).
+   Prism plutôt que Shiki : voir astro.config.mjs. */
+
+:not(pre) > code {
+  padding: var(--code-inline-padding);
+  background: var(--divider);
+  font-size: var(--code-inline-size);
+}
+
+pre[class*="language-"],
+pre {
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  overflow-x: auto;
+  background: var(--surface);
+  border: var(--line) solid var(--border);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  tab-size: var(--tab-size);
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--muted);
+}
+
+.token.punctuation,
+.token.operator {
+  color: var(--ink-2);
+}
+
+.token.keyword,
+.token.important,
+.token.atrule,
+.token.selector {
+  color: var(--coral);
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.inserted {
+  color: var(--green);
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol {
+  color: var(--yellow);
+}
+
+.token.function,
+.token.class-name,
+.token.property,
+.token.tag,
+.token.attr-name,
+.token.builtin {
+  color: var(--blue);
+}
+
+.token.deleted {
+  color: var(--coral-2);
+}
+
+.token.bold,
+.token.important {
+  font-weight: 600;
+}

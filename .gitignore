@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# export du design (référence locale, non versionnée : contient des ressources tierces)
+trame-design/
