@@ -15,7 +15,10 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
+
+# réglages Claude Code personnels
+.claude/settings.local.json
 
 # macOS-specific files
 .DS_Store

@@ -1,0 +1,13 @@
+# En-têtes de sécurité — lus par Cloudflare Pages et Netlify
+# La CSP principale (default-src, script-src, style-src…) est générée par Astro dans une <meta>
+# de chaque page (security.csp dans astro.config.mjs) : elle contient les hashes des scripts
+# inline. Ne pas remettre default-src/script-src/style-src ici : deux politiques s'appliquent
+# toutes les deux, et celle-ci bloquerait les scripts hashés.
+# Ici, uniquement ce qui ne marche pas en <meta> (frame-ancestors) ou n'affecte pas les scripts.
+/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

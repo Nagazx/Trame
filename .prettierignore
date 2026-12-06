@@ -1,0 +1,2 @@
+# node_modules/ (défaut Prettier), dist/ et .astro/ (.gitignore) sont déjà ignorés.
+package-lock.json
