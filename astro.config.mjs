@@ -45,6 +45,17 @@ export default defineConfig({
       subsets: ["latin"],
       fallbacks: ["Georgia", "serif"],
     },
+    // Italique réel pour l'emphase dans les articles (sinon le navigateur penche le romain).
+    // Même name + cssVariable : Astro fusionne les deux entrées.
+    {
+      provider: fontProviders.fontsource(),
+      name: "Source Serif 4",
+      cssVariable: "--font-source-serif",
+      weights: [400],
+      styles: ["italic"],
+      subsets: ["latin"],
+      fallbacks: ["Georgia", "serif"],
+    },
     {
       provider: fontProviders.fontsource(),
       name: "Caveat",

@@ -13,6 +13,11 @@ interface Props {
 
 const { liens } = Astro.props;
 const chemin = Astro.url.pathname;
+// Page courante : chemin identique ou sous-chemin par segment entier (/articles couvre
+// /articles/x, mais /art ne couvre pas /articles). « / » ne correspond qu'à lui-même.
+const estCourant = (href: string): boolean =>
+  chemin === href ||
+  (href !== "/" && chemin.startsWith(href.endsWith("/") ? href : `${href}/`));
 // 7 barres = les 7 couches OSI ; la première (couche 7) est en corail.
 const couches = [7, 6, 5, 4, 3, 2, 1];
 ---
@@ -38,7 +43,7 @@ const couches = [7, 6, 5, 4, 3, 2, 1];
               <a
                 class="lien"
                 href={href}
-                aria-current={chemin.startsWith(href) ? "page" : undefined}
+                aria-current={estCourant(href) ? "page" : undefined}
               >
                 <span class="prefixe" aria-hidden="true">
                   ./
@@ -83,12 +88,12 @@ const couches = [7, 6, 5, 4, 3, 2, 1];
     display: flex;
     flex-direction: column;
     gap: var(--line-strong);
-    width: 22px;
+    width: var(--logo-bar-width);
   }
 
   .couche {
     display: block;
-    height: 3px;
+    height: var(--logo-bar-height);
     background: var(--ink);
   }
 
@@ -99,7 +104,7 @@ const couches = [7, 6, 5, 4, 3, 2, 1];
   .nom {
     display: flex;
     flex-direction: column;
-    line-height: 1;
+    line-height: var(--leading-solid);
   }
 
   .titre {
@@ -107,7 +112,7 @@ const couches = [7, 6, 5, 4, 3, 2, 1];
     font-size: var(--text-logo);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-logo);
   }
 
   .sous-titre {
@@ -140,8 +145,8 @@ const couches = [7, 6, 5, 4, 3, 2, 1];
   }
 
   .lien[aria-current="page"] {
-    text-decoration: underline 3px;
-    text-underline-offset: 6px;
+    text-decoration: underline var(--underline-current);
+    text-underline-offset: var(--underline-offset);
   }
 
   .prefixe {

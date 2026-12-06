@@ -57,8 +57,14 @@
   --text-h1: clamp(2.5rem, 6vw, 4.125rem); /* jusqu'à 66 px */
   --text-logo: 1.875rem; /* 30 px */
   --leading: 1.6;
+  --leading-tight: 1.1; /* titres */
+  --leading-solid: 1; /* h1, logo */
   --leading-reading: 1.7;
   --tracking-label: 0.1em;
+  --tracking-logo: 0.02em;
+  --code-inline-size: 0.9em;
+  --code-inline-padding: 0.1em 0.35em;
+  --tab-size: 2;
 
   /* Espacements (multiples de 4 px) */
   --space-1: 0.25rem;
@@ -78,6 +84,10 @@
   --shadow-btn: 3px 3px 0 var(--coral); /* bouton principal */
   --grid-size: 24px;
   --target-min: 44px; /* cible tactile minimale */
+  --underline-current: 3px; /* lien de la page courante */
+  --underline-offset: 6px;
+  --logo-bar-width: 22px; /* pile OSI du logo */
+  --logo-bar-height: 3px;
 
   /* Mise en page */
   --container: 1200px;

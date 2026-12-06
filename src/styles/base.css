@@ -36,7 +36,7 @@ h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: var(--leading-tight);
 }
 
 h1,
@@ -46,7 +46,7 @@ h2 {
 
 h1 {
   font-size: var(--text-h1);
-  line-height: 1;
+  line-height: var(--leading-solid);
 }
 
 h2 {
@@ -90,7 +90,10 @@ pre {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
+  border: 0;
   clip-path: inset(50%);
   white-space: nowrap;
 }
@@ -110,6 +113,11 @@ pre {
 
 .lien-evitement:focus {
   transform: none;
+}
+
+/* Cible du lien d'évitement : focusable par script (tabindex="-1"), sans contour visible. */
+main:focus {
+  outline: none;
 }
 
 @keyframes clignote {
