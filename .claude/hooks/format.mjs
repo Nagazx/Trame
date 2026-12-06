@@ -65,7 +65,12 @@ const run = (name, args) => {
 
 // Ordre recommandé par la doc Prettier : ESLint d'abord, Prettier ensuite. Dans l'autre sens,
 // un autofix ESLint (ex. prefer-optional-chain) peut laisser le fichier non formaté → CI rouge.
-const lint = eslintExts.includes(ext) ? run("eslint", ["--fix", abs]) : null;
+// --max-warnings 0 : même seuil que `npm run check` et la CI, sinon un warning passe ici
+// en silence puis casse la CI.
+const eslintArgs = ["--max-warnings", "0"];
+const lint = eslintExts.includes(ext)
+  ? run("eslint", [...eslintArgs, "--fix", abs])
+  : null;
 
 if (prettierExts.includes(ext)) {
   const fmt = run("prettier", ["--write", "--log-level", "warn", abs]);
@@ -80,7 +85,7 @@ if (prettierExts.includes(ext)) {
 
 if (lint && !lint.ok) {
   // Relancer sans --fix après Prettier pour des numéros de ligne exacts.
-  const res = run("eslint", [abs]);
+  const res = run("eslint", [...eslintArgs, abs]);
   if (!res.ok) {
     process.stderr.write(
       `ESLint signale des erreurs dans ${rel} — à corriger :\n${res.out}`,
