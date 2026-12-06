@@ -1,0 +1,124 @@
+---
+// Carte de rubrique (accueil) : coins de visée, identifiant hexadécimal, icône, appel.
+import type { Rubrique } from "../lib/contenu";
+
+interface Props {
+  rubrique: Rubrique;
+  index: number;
+}
+
+const { rubrique, index } = Astro.props;
+const hexa = `0x${(index + 1).toString(16).padStart(2, "0")}`;
+---
+
+<a class="carte" href={rubrique.href} data-rubrique={rubrique.id}>
+  <span class="coin haut" aria-hidden="true"></span>
+  <span class="coin bas" aria-hidden="true"></span>
+  <span class="hexa" aria-hidden="true">
+    {hexa}
+  </span>
+  <span class="icone" aria-hidden="true">
+    {rubrique.id === "articles" ? (
+      <svg viewBox="0 0 24 24">
+        <path d="M4 4h11l5 5v11H4Z" />
+        <path d="M8 12h8M8 16h6" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 24 24">
+        <path d="M3 7h13M12 3l4 4-4 4" />
+        <path d="M21 17H8M12 13l-4 4 4 4" />
+      </svg>
+    )}
+  </span>
+  <h3>{rubrique.label}</h3>
+  <p>{rubrique.description}</p>
+  <span class="appel">{rubrique.appel} →</span>
+</a>
+
+<style>
+  .carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--surface);
+    border: var(--line) solid var(--border);
+    color: var(--ink);
+  }
+
+  .carte:hover {
+    color: var(--ink);
+    border-color: var(--border-input);
+  }
+
+  [data-rubrique="articles"] {
+    --teinte: var(--tint-blue);
+    --trait: var(--blue);
+  }
+
+  [data-rubrique="ateliers"] {
+    --teinte: var(--tint-coral);
+    --trait: var(--coral-2);
+  }
+
+  .coin {
+    position: absolute;
+    width: var(--corner-size);
+    height: var(--corner-size);
+    border: 0 solid var(--green);
+  }
+
+  .coin.haut {
+    top: calc(-1 * var(--line));
+    left: calc(-1 * var(--line));
+    border-top-width: var(--line-strong);
+    border-left-width: var(--line-strong);
+  }
+
+  .coin.bas {
+    bottom: calc(-1 * var(--line));
+    right: calc(-1 * var(--line));
+    border-bottom-width: var(--line-strong);
+    border-right-width: var(--line-strong);
+  }
+
+  .hexa {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-4);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-box);
+    height: var(--icon-box);
+    background: var(--teinte);
+  }
+
+  .icone svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: none;
+    stroke: var(--trait);
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .appel {
+    margin-top: auto;
+    color: var(--blue);
+    font-weight: 600;
+  }
+</style>

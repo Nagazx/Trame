@@ -1,30 +1,108 @@
 ---
-// Accueil provisoire : la page fidèle à la maquette arrive avec feat/accueil.
+// Accueil : hero + terminal, puis rubriques et derniers articles s'il y a du contenu publié.
 import Base from "../layouts/Base.astro";
+import CarteRubrique from "../components/CarteRubrique.astro";
+import HandshakeStatique from "../components/HandshakeStatique.astro";
+import LigneArticle from "../components/LigneArticle.astro";
+import Terminal from "../components/Terminal.astro";
+import { articlesPublies, rubriquesVisibles } from "../lib/contenu";
+
+const rubriques = await rubriquesVisibles();
+const derniers = (await articlesPublies()).slice(0, 3);
+const aRubrique = (id: string): boolean => rubriques.some((r) => r.id === id);
 ---
 
 <Base
   titre="Trame"
-  description="Carnet d'ingénieur : réseau, cybersécurité, infrastructure et gouvernance."
+  description="Carnet d'ingénieur : les protocoles expliqués, puis rejoués pas à pas."
 >
-  <section class="intro">
-    <p class="invite">
-      <span class="hote">root@trame</span>
-      <span class="chemin">:~$</span> cat README.md
-    </p>
-    <h1>
-      Trame
-      <span class="curseur" aria-hidden="true">
-        _
-      </span>
-    </h1>
-    <p class="chapo">Site en construction.</p>
+  <section class="hero">
+    <div class="texte">
+      <p class="invite">
+        <span class="hote">root@trame</span>
+        <span class="chemin">:~$</span> cat README.md
+      </p>
+      <h1>
+        Les protocoles, expliqués puis <mark>rejoués</mark> pas à pas.
+        <span class="curseur" aria-hidden="true">
+          _
+        </span>
+      </h1>
+      <p class="chapo">
+        Des articles pour comprendre ce qui circule sur le réseau, et des
+        ateliers interactifs pour voir chaque échange s'animer avec vos propres
+        valeurs.
+      </p>
+      {(aRubrique("articles") || aRubrique("ateliers")) && (
+        <div class="actions">
+          {aRubrique("articles") && (
+            <a class="bouton principal" href="/articles">
+              Lire les articles
+            </a>
+          )}
+          {aRubrique("ateliers") && (
+            <a class="bouton secondaire" href="/ateliers">
+              Ouvrir un atelier
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+    <div class="illustration">
+      <Terminal commande="sudo tcpdump -i eth0 'tcp port 80'">
+        <HandshakeStatique />
+      </Terminal>
+    </div>
   </section>
+
+  {rubriques.length > 0 && (
+    <section class="rubriques" aria-labelledby="titre-rubriques">
+      <h2 id="titre-rubriques" class="visuellement-masque">
+        Rubriques
+      </h2>
+      <div class="grille">
+        {rubriques.map((rubrique, index) => (
+          <CarteRubrique rubrique={rubrique} index={index} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {derniers.length > 0 && (
+    <section class="derniers" aria-labelledby="titre-derniers">
+      <div class="entete-section">
+        <h2 id="titre-derniers">
+          <span class="diese" aria-hidden="true">
+            #
+          </span>{" "}
+          Derniers articles
+        </h2>
+        <a href="/articles">Tous les articles →</a>
+      </div>
+      {derniers.map((article) => (
+        <LigneArticle article={article} />
+      ))}
+    </section>
+  )}
 </Base>
 
 <style>
-  .intro {
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-7);
     padding-block: var(--space-8);
+  }
+
+  .texte {
+    flex: 1 1 var(--col-texte-min);
+    min-width: 0;
+  }
+
+  .illustration {
+    flex: 1 1 var(--col-illustration-min);
+    min-width: 0;
   }
 
   .invite {
@@ -33,7 +111,9 @@ import Base from "../layouts/Base.astro";
     font-size: var(--text-sm);
   }
 
-  .hote {
+  .hote,
+  .curseur,
+  .diese {
     color: var(--green);
   }
 
@@ -41,14 +121,76 @@ import Base from "../layouts/Base.astro";
     color: var(--muted);
   }
 
+  mark {
+    padding-inline: var(--space-2);
+    background: var(--coral);
+    color: var(--on-accent);
+  }
+
   .curseur {
-    color: var(--green);
     animation: clignote 1s steps(1) infinite;
   }
 
   .chapo {
+    max-width: var(--lead-width);
     margin: var(--space-5) 0 0;
     color: var(--ink-2);
     font-size: var(--text-lead);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-5);
+    font-weight: 600;
+  }
+
+  .principal,
+  .principal:hover {
+    background: var(--ink);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-btn);
+  }
+
+  .secondaire,
+  .secondaire:hover {
+    background: var(--surface);
+    border: var(--line) solid var(--border-input);
+    color: var(--ink);
+  }
+
+  .rubriques {
+    padding-bottom: var(--space-8);
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
+    gap: var(--space-5);
+  }
+
+  .derniers {
+    padding-bottom: var(--space-8);
+  }
+
+  .entete-section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-2);
+  }
+
+  .entete-section a {
+    font-weight: 600;
   }
 </style>

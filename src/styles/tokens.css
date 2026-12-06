@@ -88,8 +88,20 @@
   --underline-offset: 6px;
   --logo-bar-width: 22px; /* pile OSI du logo */
   --logo-bar-height: 3px;
+  --corner-size: 14px; /* coins de visée des cartes */
+  --icon-box: 44px; /* pastille d'icône des cartes */
+  --icon-size: 22px;
+  --seq-actor: 88px; /* colonnes Client / Serveur du schéma de séquence */
+  --seq-row: 56px; /* hauteur d'un segment */
+  --arrow-head: 10px;
+  --arrow-half: 6px;
+  --icon-stroke: 2;
 
   /* Mise en page */
   --container: 1200px;
   --reading-width: 720px;
+  --lead-width: 35rem; /* chapô */
+  --col-texte-min: 480px; /* hero : colonne texte avant passage en pile */
+  --col-illustration-min: 420px;
+  --card-min: 280px; /* grille de cartes */
 }

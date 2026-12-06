@@ -1,0 +1,162 @@
+---
+// Illustration figée d'une poignée de main TCP (accueil). Aucune animation ni JavaScript :
+// la version interactive sera l'atelier TCP.
+interface Segment {
+  sens: "cs" | "sc"; // client → serveur, serveur → client
+  texte: string;
+  enCours?: boolean;
+}
+
+const isnClient = 1000;
+const isnServeur = 5000;
+const segments: Segment[] = [
+  { sens: "cs", texte: `SYN · seq=${String(isnClient)}` },
+  {
+    sens: "sc",
+    texte: `SYN-ACK · seq=${String(isnServeur)} ack=${String(isnClient + 1)}`,
+  },
+  { sens: "cs", texte: "ACK", enCours: true },
+];
+---
+
+<div class="handshake">
+  <p class="visuellement-masque">
+    Schéma : le client envoie SYN, le serveur répond SYN-ACK, le client envoie
+    ACK.
+  </p>
+  <div class="grille" aria-hidden="true">
+    <span class="acteur">Client</span>
+    <span></span>
+    <span class="acteur">Serveur</span>
+    {segments.map(({ sens, texte, enCours }) => (
+      <>
+        <span class="vie" />
+        <span class:list={["segment", sens, { "en-cours": enCours }]}>
+          {!enCours && <span class="libelle">{texte}</span>}
+          <span class="trait" />
+          {enCours ? (
+            <span class="pastille">{texte}</span>
+          ) : (
+            <span class="pointe" />
+          )}
+        </span>
+        <span class="vie" />
+      </>
+    ))}
+  </div>
+  <p class="pied">
+    <span>
+      ISN client <b>{isnClient}</b>
+    </span>
+    <span>
+      ISN serveur <b>{isnServeur}</b>
+    </span>
+    <span>
+      étape <b>3/5</b>
+    </span>
+  </p>
+</div>
+
+<style>
+  .grille {
+    display: grid;
+    grid-template-columns: var(--seq-actor) minmax(0, 1fr) var(--seq-actor);
+  }
+
+  .acteur {
+    padding-bottom: var(--space-3);
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .vie {
+    height: var(--seq-row);
+    justify-self: center;
+    border-left: var(--line-strong) solid var(--border-input);
+  }
+
+  .segment {
+    position: relative;
+    height: var(--seq-row);
+  }
+
+  .cs {
+    --couleur: var(--blue);
+  }
+
+  .sc {
+    --couleur: var(--coral);
+  }
+
+  .libelle {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--space-1);
+    color: var(--couleur);
+    text-align: center;
+  }
+
+  .trait {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    border-top: var(--line-strong) solid var(--couleur);
+  }
+
+  .pointe {
+    position: absolute;
+    top: calc(50% - var(--arrow-half) + var(--line));
+    border-block: var(--arrow-half) solid transparent;
+  }
+
+  .cs .pointe {
+    right: 0;
+    border-left: var(--arrow-head) solid var(--couleur);
+  }
+
+  .sc .pointe {
+    left: 0;
+    border-right: var(--arrow-head) solid var(--couleur);
+  }
+
+  /* Segment en cours : trait plein jusqu'à la pastille, pointillés ensuite. */
+  .en-cours .trait {
+    right: 45%;
+  }
+
+  .en-cours::after {
+    content: "";
+    position: absolute;
+    left: 55%;
+    right: 0;
+    top: 50%;
+    border-top: var(--line-strong) dashed var(--border-input);
+  }
+
+  .pastille {
+    position: absolute;
+    left: 55%;
+    top: 50%;
+    z-index: 1;
+    padding: 0 var(--space-2);
+    background: var(--couleur);
+    color: var(--on-accent);
+    font-weight: 500;
+    transform: translate(-50%, -50%);
+  }
+
+  .pied {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: var(--space-5) 0 0;
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--divider);
+    color: var(--muted);
+  }
+
+  .pied b {
+    color: var(--ink);
+    font-weight: 400;
+  }
+</style>

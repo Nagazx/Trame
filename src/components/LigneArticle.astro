@@ -1,0 +1,69 @@
+---
+// Entrée d'une liste d'articles : thème, type, durée de lecture, atelier associé, titre, résumé.
+import type { CollectionEntry } from "astro:content";
+import { minutesDeLecture } from "../lib/contenu";
+import Etiquette from "./Etiquette.astro";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+}
+
+const { article } = Astro.props;
+const { titre, description, theme, type, atelier, draft } = article.data;
+const minutes = minutesDeLecture(article.body);
+---
+
+<article class="ligne">
+  <p class="meta">
+    <Etiquette theme={theme} />
+    <span>
+      {type} · {minutes} min
+    </span>
+    {atelier && <Etiquette atelier />}
+    {draft && <span class="brouillon">brouillon</span>}
+  </p>
+  <h3>
+    <a href={`/articles/${article.id}`}>{titre}</a>
+  </h3>
+  <p class="resume">{description}</p>
+</article>
+
+<style>
+  .ligne {
+    padding-block: var(--space-5);
+    border-bottom: var(--line) solid var(--border);
+  }
+
+  .ligne:last-child {
+    border-bottom: 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .brouillon {
+    color: var(--yellow);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+
+  h3 a {
+    color: var(--ink);
+  }
+
+  h3 a:hover {
+    color: var(--blue-hover);
+  }
+
+  .resume {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+</style>
