@@ -1,0 +1,85 @@
+/* Tokens de l'identité « carnet de labo, palette anthracite ».
+   Seul fichier où figurent des valeurs brutes : partout ailleurs, utiliser ces variables.
+   Thème unique (pas de bascule clair/sombre). Contrastes vérifiés : voir
+   docs/decisions/2026-12-06-identite-visuelle.md. */
+
+:root {
+  /* Fonds */
+  --bg: #1b1f26; /* fond de page, sous le quadrillage */
+  --bg-grid: #252a33; /* lignes du quadrillage */
+  --surface: #232831; /* cartes, panneaux, terminal */
+  --surface-bar: #1e222a; /* barre de titre du terminal */
+  --topbar: #14171c; /* bandeau TLP */
+
+  /* Texte */
+  --ink: #ece8df; /* principal « craie » : 13.5:1 sur --bg */
+  --ink-2: #cfcac0; /* secondaire : 10.1:1 */
+  --muted: #a8a396; /* méta, légendes : 6.6:1 (5.9:1 sur --surface) */
+  --on-accent: #1b1f26; /* texte posé sur un accent */
+
+  /* Traits */
+  --border: #3a404b;
+  --border-input: #6b7079; /* champs, pointillés : 3:1 mini (éléments d'interface) */
+  --divider: #2e333c;
+
+  /* Accents */
+  --coral: #ff6b57; /* « stylo rouge » : 5.9:1 */
+  --coral-2: #ff8a7a;
+  --blue: #8fb4ff; /* « encre » : liens, 8.0:1 */
+  --blue-hover: #b9d0ff;
+  --green: #7fd18b; /* touches terminal : 9.0:1 */
+  --yellow: #f5c84b; /* 10.4:1 */
+  --tint-blue: #2a3550;
+  --tint-coral: #3f2a27;
+  --tint-green: #263a2c;
+  --tlp-clear: #ffffff;
+
+  /* Une couleur par thème (src/lib/taxonomie.ts) */
+  --theme-reseau: var(--blue);
+  --theme-cyber: var(--coral);
+  --theme-infra: var(--green);
+  --theme-gouvernance: var(--yellow);
+
+  /* Polices : les variables --font-<famille> sont définies par <Font /> (astro.config.mjs). */
+  --font-display: var(--font-chakra); /* h1/h2 en majuscules */
+  --font-body: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono); /* navigation, méta, étiquettes, code */
+  --font-reading: var(--font-source-serif); /* corps des articles */
+  --font-hand: var(--font-caveat); /* annotations, 1 à 2 par page */
+
+  /* Tailles de texte */
+  --text-xs: 0.6875rem; /* 11 px : étiquettes, bandeau */
+  --text-sm: 0.875rem; /* 14 px : navigation, méta */
+  --text-base: 1rem; /* 16 px */
+  --text-lead: 1.1875rem; /* 19 px : chapô, lecture */
+  --text-h3: 1.625rem; /* 26 px */
+  --text-h2: 2.25rem; /* 36 px */
+  --text-h1: clamp(2.5rem, 6vw, 4.125rem); /* jusqu'à 66 px */
+  --text-logo: 1.875rem; /* 30 px */
+  --leading: 1.6;
+  --leading-reading: 1.7;
+  --tracking-label: 0.1em;
+
+  /* Espacements (multiples de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Formes */
+  --radius: 0; /* tout est carré */
+  --line: 1px;
+  --line-strong: 2px;
+  --shadow-hard: 5px 5px 0 var(--coral); /* bloc vedette */
+  --shadow-btn: 3px 3px 0 var(--coral); /* bouton principal */
+  --grid-size: 24px;
+  --target-min: 44px; /* cible tactile minimale */
+
+  /* Mise en page */
+  --container: 1200px;
+  --reading-width: 720px;
+}
