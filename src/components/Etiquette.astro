@@ -1,0 +1,49 @@
+---
+// Étiquette à bordure : thème d'un article, ou mention « atelier associé ».
+import { LIBELLES_THEMES, type Theme } from "../lib/taxonomie";
+
+type Props = { theme: Theme } | { atelier: true };
+
+const props = Astro.props;
+const variante = "theme" in props ? props.theme : "atelier";
+const texte =
+  "theme" in props ? LIBELLES_THEMES[props.theme] : "▶ Atelier associé";
+---
+
+<span class="etiquette" data-variante={variante}>
+  {texte}
+</span>
+
+<style>
+  .etiquette {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border: var(--line) solid var(--couleur);
+    color: var(--couleur);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  [data-variante="reseau"] {
+    --couleur: var(--theme-reseau);
+  }
+
+  [data-variante="cyber"] {
+    --couleur: var(--theme-cyber);
+  }
+
+  [data-variante="infra"] {
+    --couleur: var(--theme-infra);
+  }
+
+  [data-variante="gouvernance"] {
+    --couleur: var(--theme-gouvernance);
+  }
+
+  [data-variante="atelier"] {
+    --couleur: var(--coral);
+  }
+</style>
