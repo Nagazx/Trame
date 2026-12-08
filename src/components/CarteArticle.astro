@@ -1,0 +1,120 @@
+---
+// Carte d'article (liste /articles) : thème, type, durée, titre, résumé, date, atelier.
+// Le lien est sur le titre, étendu à toute la carte par un pseudo-élément : un lecteur
+// d'écran n'annonce que le titre, pas le contenu entier de la carte.
+// Les attributs data-* servent aux filtres (src/lib/filtres-articles.ts).
+import type { CollectionEntry } from "astro:content";
+import {
+  atelierAssocie,
+  formaterDate,
+  minutesDeLecture,
+  rubriqueRoutee,
+} from "../lib/contenu";
+import { normaliser } from "../lib/filtres-articles";
+import Etiquette from "./Etiquette.astro";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+}
+
+const { article } = Astro.props;
+const { titre, description, theme, type, publie, tags, draft } = article.data;
+// Résolu dans tous les cas (le build échoue si la référence est cassée), mais l'étiquette
+// n'est montrée que si l'atelier est atteignable.
+const atelier = await atelierAssocie(article);
+const atelierAtteignable = atelier !== undefined && rubriqueRoutee("ateliers");
+const texte = normaliser([titre, description, ...tags].join(" "));
+---
+
+<article
+  class="carte"
+  data-carte
+  data-theme={theme}
+  data-type={type}
+  data-atelier={atelierAtteignable ? "oui" : "non"}
+  data-texte={texte}
+>
+  <p class="meta">
+    <Etiquette theme={theme} />
+    <span>
+      {type} · {minutesDeLecture(article.body)} min
+    </span>
+    {draft && <span class="brouillon">brouillon</span>}
+  </p>
+  <h3>
+    <a href={`/articles/${article.id}`}>{titre}</a>
+  </h3>
+  <p class="resume">{description}</p>
+  <p class="pied">
+    <time datetime={publie.toISOString().slice(0, 10)}>
+      {formaterDate(publie)}
+    </time>
+    {atelierAtteignable && <Etiquette atelier />}
+  </p>
+</article>
+
+<style>
+  .carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: var(--line) solid var(--border);
+  }
+
+  /* display: flex l'emporterait sur le masquage par défaut de l'attribut hidden. */
+  .carte[hidden] {
+    display: none;
+  }
+
+  .carte:hover,
+  .carte:focus-within {
+    border-color: var(--border-input);
+  }
+
+  .meta,
+  .pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .brouillon {
+    color: var(--yellow);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+
+  h3 a {
+    color: var(--ink);
+  }
+
+  /* Toute la carte est cliquable, mais le lien reste le seul titre. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  h3 a:hover {
+    color: var(--blue-hover);
+  }
+
+  .resume {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .pied {
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: var(--space-3);
+    border-top: var(--line) solid var(--divider);
+  }
+</style>

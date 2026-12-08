@@ -1,0 +1,95 @@
+---
+// Liste filtrable des articles : filtres (si utiles), compteur, grille de cartes, état vide.
+// Sans JS : toutes les cartes, compteur fixe, filtres masqués. Avec JS : filtres combinés
+// (src/lib/filtres-articles.ts). Le script ne touche que le HTML de ce composant.
+import type { CollectionEntry } from "astro:content";
+import { rubriqueRoutee } from "../lib/contenu";
+import { libelleCompteur } from "../lib/filtres-articles";
+import { THEMES, TYPES } from "../lib/taxonomie";
+import CarteArticle from "./CarteArticle.astro";
+import FiltresArticles from "./FiltresArticles.astro";
+
+interface Props {
+  articles: CollectionEntry<"articles">[];
+}
+
+const { articles } = Astro.props;
+// Seules les valeurs présentes deviennent des filtres : pas de choix qui mène à une liste vide.
+const themes = THEMES.filter((t) => articles.some((a) => a.data.theme === t));
+const types = TYPES.filter((t) => articles.some((a) => a.data.type === t));
+// Même règle que CarteArticle : un atelier n'est proposé que si sa page existe.
+const atelier =
+  rubriqueRoutee("ateliers") &&
+  articles.some((a) => a.data.atelier !== undefined);
+---
+
+<div class="liste" data-liste-articles>
+  {articles.length > 1 && (
+    <FiltresArticles themes={themes} types={types} atelier={atelier} />
+  )}
+  <section class="resultats" aria-label="Liste des articles">
+    <p class="compteur" aria-live="polite" data-compteur>
+      {libelleCompteur(articles.length)}
+    </p>
+    {articles.length > 0 ? (
+      <div class="grille">
+        {articles.map((article) => (
+          <CarteArticle article={article} />
+        ))}
+      </div>
+    ) : (
+      <p class="vide">Aucun article publié pour l'instant.</p>
+    )}
+    <p class="vide" data-vide hidden>
+      Aucun article ne correspond à ces filtres.
+    </p>
+  </section>
+</div>
+
+<script>
+  import { initialiserFiltres } from "../lib/filtres-articles";
+
+  initialiserFiltres();
+</script>
+
+<style>
+  .liste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+
+  .liste > :global(.filtres) {
+    flex: 1 1 var(--filtres-width);
+  }
+
+  .resultats {
+    flex: var(--flex-remplir) 1 var(--col-texte-min);
+    min-width: 0;
+  }
+
+  .compteur {
+    margin: 0 0 var(--space-4);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--card-min), 100%), 1fr)
+    );
+    gap: var(--space-5);
+  }
+
+  .vide {
+    margin: 0;
+    padding: var(--space-7) var(--space-5);
+    border: var(--line) dashed var(--border-input);
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

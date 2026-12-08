@@ -41,9 +41,12 @@ ressources, à propos. Ton : carnet d'ingénieur, personnel, honnête sur ce qui
   (couleurs par thème, marges, typo) — aucune valeur en dur ailleurs.
 - Visuel : piste « Fiche technique » — grille stricte, une couleur discrète par thème,
   encadrés Contexte / Testé / Retenu.
-- JavaScript uniquement dans les ateliers (îlots). Les pages d'articles restent sans JS.
-- Logique des ateliers dans des modules `.ts` importés par le `<script>` du composant : les
-  `<script>` des `.astro` ne bénéficient pas du lint avec types (promesses non attendues, etc.).
+- JavaScript dans les ateliers (îlots) et, en amélioration progressive, sur les pages de
+  navigation (ex. filtres de la liste des articles). La page d'un article reste sans JS, et
+  une page de navigation reste utilisable sans JS (contenu complet, filtres en plus).
+- Logique des scripts (ateliers, navigation) dans des modules `.ts` importés par le `<script>`
+  du composant : les `<script>` des `.astro` ne bénéficient pas du lint avec types (promesses
+  non attendues, etc.).
 - Accessibilité : contrastes AA, navigation clavier, `alt` sur les images, titres hiérarchisés.
 
 ## Sécurité

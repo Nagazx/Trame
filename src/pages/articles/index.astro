@@ -1,0 +1,46 @@
+---
+// Liste des articles : en-tête, puis liste filtrable (filtres actifs seulement avec JS).
+import Base from "../../layouts/Base.astro";
+import FilAriane from "../../components/FilAriane.astro";
+import ListeArticles from "../../components/ListeArticles.astro";
+import { articlesPublies, rubriqueRoutee } from "../../lib/contenu";
+
+const articles = await articlesPublies();
+// La phrase sur les ateliers ne promet rien tant que leurs pages n'existent pas.
+const ateliers = rubriqueRoutee("ateliers");
+---
+
+<Base
+  titre="Articles"
+  description="Présentations de protocoles et vulgarisation, du principe au détail des en-têtes."
+>
+  <div class="page">
+    <FilAriane parents={[{ label: "Accueil", href: "/" }]} courant="Articles" />
+    <header class="entete">
+      <h1>Articles</h1>
+      <p class="chapo">
+        Présentations de protocoles et vulgarisation.
+        {ateliers &&
+          " Quand un article a un atelier associé, vous pouvez rejouer l'échange en direct."}
+      </p>
+    </header>
+    <ListeArticles articles={articles} />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .entete {
+    margin-bottom: var(--space-7);
+  }
+
+  .chapo {
+    max-width: var(--lead-width);
+    margin: var(--space-4) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-lead);
+  }
+</style>

@@ -108,4 +108,6 @@
   --toc-width: 220px; /* colonne sommaire + atelier de la page d'article */
   --flex-remplir: 999; /* facteur flex : l'élément prend toute la place restante */
   --line-accent: 4px; /* bord coloré des encadrés */
+  --filtres-width: 240px; /* colonne des filtres de la liste d'articles */
+  --check-size: 18px; /* case à cocher */
 }
