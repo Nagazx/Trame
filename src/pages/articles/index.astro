@@ -3,11 +3,11 @@
 import Base from "../../layouts/Base.astro";
 import FilAriane from "../../components/FilAriane.astro";
 import ListeArticles from "../../components/ListeArticles.astro";
-import { articlesPublies, rubriqueRoutee } from "../../lib/contenu";
+import { articlesPublies, rubriquesVisibles } from "../../lib/contenu";
 
 const articles = await articlesPublies();
-// La phrase sur les ateliers ne promet rien tant que leurs pages n'existent pas.
-const ateliers = rubriqueRoutee("ateliers");
+// La phrase sur les ateliers ne promet rien tant qu'aucun atelier n'est publié.
+const ateliers = (await rubriquesVisibles()).some((r) => r.id === "ateliers");
 ---
 
 <Base

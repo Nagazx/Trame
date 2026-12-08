@@ -25,6 +25,14 @@ export async function ateliersPublies(): Promise<
   return ateliers.sort((a, b) => a.data.nom.localeCompare(b.data.nom, "fr"));
 }
 
+/** Articles visibles qui renvoient vers cet atelier (lien inverse du champ `atelier`). */
+export async function articlesAssocies(
+  atelier: CollectionEntry<"ateliers">,
+): Promise<CollectionEntry<"articles">[]> {
+  const articles = await articlesPublies();
+  return articles.filter((a) => a.data.atelier?.id === atelier.id);
+}
+
 /** Temps de lecture estimé, en minutes (≈ 200 mots/min), au moins 1. */
 export function minutesDeLecture(corps: string | undefined): number {
   const mots = corps?.trim().split(/\s+/).filter(Boolean).length ?? 0;

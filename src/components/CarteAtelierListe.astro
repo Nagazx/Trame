@@ -1,0 +1,78 @@
+---
+// Carte d'atelier dans une liste (/ateliers, « Autres ateliers ») : thème, nom, description.
+// À distinguer de CarteAtelier, l'encadré « atelier associé » de la page d'un article.
+// Même construction que CarteArticle : le lien est sur le titre, étendu à toute la carte.
+import type { CollectionEntry } from "astro:content";
+import Etiquette from "./Etiquette.astro";
+
+interface Props {
+  atelier: CollectionEntry<"ateliers">;
+}
+
+const { atelier } = Astro.props;
+const { nom, description, theme, draft } = atelier.data;
+---
+
+<article class="carte">
+  <p class="meta">
+    <Etiquette theme={theme} />
+    {draft && <span class="brouillon">brouillon</span>}
+  </p>
+  <h3>
+    <a href={`/ateliers/${atelier.id}`}>{nom}</a>
+  </h3>
+  <p class="resume">{description}</p>
+</article>
+
+<style>
+  .carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: var(--line) solid var(--border);
+  }
+
+  .carte:hover,
+  .carte:focus-within {
+    border-color: var(--border-input);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .brouillon {
+    color: var(--yellow);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+
+  h3 a {
+    color: var(--ink);
+  }
+
+  /* Toute la carte est cliquable, mais le lien reste le seul titre. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  h3 a:hover {
+    color: var(--blue-hover);
+  }
+
+  .resume {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>
