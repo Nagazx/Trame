@@ -126,13 +126,16 @@ export async function atelierAssocie(
 }
 
 /**
- * Fait échouer le build si le corps d'un article utilise un encadré inconnu
- * (ex. data-encadre="tests" au lieu de "teste") : sinon il s'afficherait sans style ni titre.
+ * Fait échouer le build si le corps d'un article ou d'un atelier (introduction) utilise un
+ * encadré inconnu (ex. data-encadre="tests" au lieu de "teste") : sinon il s'afficherait sans
+ * style ni titre.
  */
-export function verifierEncadres(article: CollectionEntry<"articles">): void {
+export function verifierEncadres(
+  entree: CollectionEntry<"articles"> | CollectionEntry<"ateliers">,
+): void {
   const autorises: readonly string[] = ENCADRES;
   // Le code (blocs ``` ou ~~~, code en ligne) peut montrer la syntaxe sans l'utiliser : ignoré.
-  const texte = (article.body ?? "")
+  const texte = (entree.body ?? "")
     .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
     .replace(/`[^`\n]*`/g, "");
   // Toutes les écritures de l'attribut : "x", 'x', x, ou attribut nu (valeur vide).
@@ -144,7 +147,7 @@ export function verifierEncadres(article: CollectionEntry<"articles">): void {
     const type = groupes.find((g) => g !== undefined) ?? "";
     if (!autorises.includes(type)) {
       throw new Error(
-        `Article « ${article.id} » : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,
+        `${entree.collection}/${entree.id} : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,
       );
     }
   }

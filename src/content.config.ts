@@ -6,9 +6,11 @@ import { z } from "astro/zod";
 import { THEMES, TYPES } from "./lib/taxonomie";
 
 // Un atelier = une page interactive accessible directement (/ateliers/<id>).
-// L'id est le nom du fichier : src/content/ateliers/chiffrement-aes.md → "chiffrement-aes".
+// L'id vient du nom du fichier (minuscules, tirets) : src/content/ateliers/chiffrement-aes.md
+// → "chiffrement-aes".
 // Pattern `*.md` sans sous-dossiers : un id avec « / » ne passerait pas une route [id].
-// Le texte Markdown sert d'introduction ; le composant interactif viendra avec l'étape ateliers.
+// Le texte Markdown sert d'introduction ; le composant interactif est
+// src/ateliers/<id>/Atelier.astro (docs/decisions/2026-12-08-pages-ateliers.md).
 const ateliers = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/ateliers" }),
   schema: z.object({

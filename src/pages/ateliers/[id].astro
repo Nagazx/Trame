@@ -2,18 +2,23 @@
 // Page d'un atelier : en-tête (thème, nom, chapô, articles associés), introduction (Markdown),
 // composant interactif, autres ateliers.
 //
-// Composant interactif : src/ateliers/<id>/Atelier.astro, où <id> est le nom du fichier
-// src/content/ateliers/<id>.md. Le dossier sert de registre
-// (docs/decisions/2026-12-08-pages-ateliers.md).
+// Composant interactif : src/ateliers/<id>/Atelier.astro, où <id> est l'id de l'entrée
+// (atelier.id : nom du fichier .md en minuscules et tirets, ou champ `slug`). Le dossier sert
+// de registre (docs/decisions/2026-12-08-pages-ateliers.md).
 // Contrat d'un composant : sa racine est rendue avec l'attribut hidden, et son script la
 // révèle une fois prêt. Sans JavaScript, seul le message <noscript> ci-dessous s'affiche.
+// Styles : uniquement le <style> scopé du composant (contrôlé plus bas).
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import CarteAtelierListe from "../../components/CarteAtelierListe.astro";
 import Etiquette from "../../components/Etiquette.astro";
 import FilAriane from "../../components/FilAriane.astro";
-import { articlesAssocies, ateliersPublies } from "../../lib/contenu";
+import {
+  articlesAssocies,
+  ateliersPublies,
+  verifierEncadres,
+} from "../../lib/contenu";
 import "../../styles/prose.css";
 
 export const getStaticPaths = (async () => {
@@ -26,14 +31,34 @@ export const getStaticPaths = (async () => {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-// Chargés par import.meta.glob plutôt qu'importés un à un : ESLint ne sait pas typer un
-// composant .astro manipulé comme une valeur (type « erreur »), alors qu'astro check le peut.
+// Chargés par import.meta.glob plutôt qu'importés un à un : constaté avec typescript-eslint
+// 8.74 et eslint-plugin-astro 3.2, ESLint type « erreur » un composant .astro importé puis
+// manipulé comme une valeur (no-unsafe-assignment), alors qu'astro check le type.
 type ComposantAtelier = (props: Record<string, never>) => unknown;
 const INTERACTIFS: Partial<Record<string, { default: ComposantAtelier }>> =
   import.meta.glob<{ default: ComposantAtelier }>(
     "../../ateliers/*/Atelier.astro",
     { eager: true },
   );
+
+// Les styles de tous ces composants, brouillons compris, finissent dans la feuille de cette
+// page (vérifié : un glob paresseux les relie aussi tous). Un style global modifierait donc
+// toutes les pages d'ateliers, même depuis un brouillon : build en échec.
+const SOURCES = import.meta.glob<string>("../../ateliers/**/*.{astro,ts,css}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+for (const [chemin, source] of Object.entries(SOURCES)) {
+  if (
+    chemin.endsWith(".css") ||
+    /is:(?:global|inline)|:global\(|\.css["'?]/.test(source)
+  ) {
+    throw new Error(
+      `${chemin} : is:global, is:inline, :global() et import .css interdits dans un atelier (docs/decisions/2026-12-08-pages-ateliers.md).`,
+    );
+  }
+}
 
 const { atelier, autres } = Astro.props;
 const { nom, description, theme, draft } = atelier.data;
@@ -46,6 +71,7 @@ if (!Interactif && !draft) {
     `Atelier « ${atelier.id} » publié sans composant : créer src/ateliers/${atelier.id}/Atelier.astro.`,
   );
 }
+verifierEncadres(atelier);
 const { Content } = await render(atelier);
 const articles = await articlesAssocies(atelier);
 ---
@@ -180,6 +206,12 @@ const articles = await articlesAssocies(atelier);
 
   .interactif {
     margin-top: var(--space-7);
+  }
+
+  /* Racine du composant tant que son script ne l'a pas révélée : un display: grid ou flex
+     du composant l'emporterait sur le masquage par défaut de l'attribut hidden. */
+  .interactif > :global([hidden]) {
+    display: none;
   }
 
   .message {
