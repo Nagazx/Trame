@@ -1,6 +1,6 @@
 # Atelier « poignée de main TCP »
 
-Date : 2026-12-08 · Statut : proposé (point CSSOM à confirmer)
+Date : 2026-12-08 · Statut : accepté
 
 ## Contexte
 
