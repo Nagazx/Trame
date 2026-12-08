@@ -1,6 +1,7 @@
 // Accès au contenu publié : seul point d'entrée des pages vers les collections, pour que la
 // règle « brouillon » soit appliquée partout de la même façon.
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import { ENCADRES } from "./taxonomie";
 
 /** Un brouillon n'est visible qu'en `astro dev`, jamais dans le build de production. */
 const estVisible = ({ data }: { data: { draft: boolean } }): boolean =>
@@ -68,6 +69,12 @@ const PAGES = new Set(
   ),
 );
 
+/** Vrai si toutes les pages de la rubrique existent (sinon, aucun lien vers elle). */
+export function rubriqueRoutee(id: Rubrique["id"]): boolean {
+  const rubrique = RUBRIQUES.find((r) => r.id === id);
+  return rubrique?.pages.every((p) => PAGES.has(p)) ?? false;
+}
+
 /**
  * Rubriques à afficher (navigation, accueil) : uniquement celles qui ont au moins un élément
  * visible (AGENTS.md, « pas de rubrique vide ») ET dont les pages existent, pour ne jamais
@@ -82,9 +89,7 @@ export async function rubriquesVisibles(): Promise<Rubrique[]> {
     articles: articles.length,
     ateliers: ateliers.length,
   };
-  return RUBRIQUES.filter(
-    (r) => nombre[r.id] > 0 && r.pages.every((p) => PAGES.has(p)),
-  );
+  return RUBRIQUES.filter((r) => nombre[r.id] > 0 && rubriqueRoutee(r.id));
 }
 
 /**
@@ -110,4 +115,39 @@ export async function atelierAssocie(
     );
   }
   return atelier;
+}
+
+/**
+ * Fait échouer le build si le corps d'un article utilise un encadré inconnu
+ * (ex. data-encadre="tests" au lieu de "teste") : sinon il s'afficherait sans style ni titre.
+ */
+export function verifierEncadres(article: CollectionEntry<"articles">): void {
+  const autorises: readonly string[] = ENCADRES;
+  // Le code (blocs ``` ou ~~~, code en ligne) peut montrer la syntaxe sans l'utiliser : ignoré.
+  const texte = (article.body ?? "")
+    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
+    .replace(/`[^`\n]*`/g, "");
+  // Toutes les écritures de l'attribut : "x", 'x', x, ou attribut nu (valeur vide).
+  const attribut =
+    /data-encadre(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  for (const correspondance of texte.matchAll(attribut)) {
+    // TypeScript type les groupes en string, mais un groupe non capturé vaut undefined.
+    const groupes: (string | undefined)[] = correspondance.slice(1);
+    const type = groupes.find((g) => g !== undefined) ?? "";
+    if (!autorises.includes(type)) {
+      throw new Error(
+        `Article « ${article.id} » : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,
+      );
+    }
+  }
+}
+
+/** Date lisible en français. Les dates YAML sont à minuit UTC : formater en UTC. */
+export function formaterDate(date: Date): string {
+  return date.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }

@@ -15,3 +15,7 @@ export const LIBELLES_THEMES: Record<Theme, string> = {
   infra: "Infra",
   gouvernance: "Gouvernance",
 };
+
+/** Encadrés autorisés dans le corps d'un article : <div data-encadre="…">. */
+export const ENCADRES = ["contexte", "teste", "retenu"] as const;
+export type Encadre = (typeof ENCADRES)[number];

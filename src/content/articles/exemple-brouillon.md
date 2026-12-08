@@ -11,5 +11,37 @@ atelier: exemple-brouillon
 homelab: false
 ---
 
-**Brouillon** : contenu d'exemple, non publié. Il sert uniquement à vérifier le schéma
-des articles. Aucun test ni résultat n'est décrit ici.
+**Brouillon** : contenu d'exemple, non publié. Il sert uniquement à vérifier le schéma et
+la mise en page des articles. Aucun test ni résultat n'est décrit ici.
+
+## Encadrés
+
+<div data-encadre="contexte">
+
+Exemple de syntaxe d'un encadré **Contexte** : pourquoi le sujet, d'où l'on part.
+
+</div>
+
+<div data-encadre="teste">
+
+Exemple de syntaxe d'un encadré **Testé** : environnement et commandes réellement
+exécutées. Ici, rien n'a été testé.
+
+</div>
+
+<div data-encadre="retenu">
+
+Exemple de syntaxe d'un encadré **Retenu** : ce qu'il faut garder en tête.
+
+</div>
+
+## Code et tableau
+
+```sh
+# exemple de bloc de code, non exécuté
+echo "bonjour"
+```
+
+| Colonne | Valeur |
+| ------- | ------ |
+| exemple | —      |

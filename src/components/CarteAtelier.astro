@@ -1,0 +1,54 @@
+---
+// Carte « atelier associé » dans la colonne d'un article. N'est affichée que si les pages
+// d'ateliers existent (rubriqueRoutee) : jamais de lien mort.
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  atelier: CollectionEntry<"ateliers">;
+}
+
+const { atelier } = Astro.props;
+---
+
+<a class="carte" href={`/ateliers/${atelier.id}`}>
+  <span class="surtitre">▶ Atelier associé</span>
+  <span class="nom">{atelier.data.nom}</span>
+  <span class="description">{atelier.data.description}</span>
+</a>
+
+<style>
+  .carte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--tint-coral);
+    border: var(--line) solid var(--coral);
+    color: var(--ink);
+  }
+
+  .carte:hover {
+    color: var(--ink);
+    box-shadow: var(--shadow-btn);
+  }
+
+  .surtitre {
+    color: var(--coral-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .nom {
+    font-family: var(--font-display);
+    font-size: var(--text-lead);
+    font-weight: 700;
+  }
+
+  .description {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+</style>
