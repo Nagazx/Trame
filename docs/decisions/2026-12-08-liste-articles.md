@@ -29,7 +29,13 @@ des boutons radio), dont le compteur n'est pas annoncé aux lecteurs d'écran.
 ## Conséquences
 
 - Premier script du site, environ 1,2 Ko. Astro l'insère dans la page et ajoute son hash
-  à la CSP générée (vérifié dans le build). `public/_headers` est inchangé.
+  à la CSP générée (vérifié dans le build). C'est le cas prévu par
+  `2026-12-06-outillage-et-csp.md` : seul un script inline _arbitraire_ est exclu, pas un
+  script généré par Astro et couvert par un hash, comme les `<style>` des polices.
+  `public/_headers` est inchangé.
+- Toute la carte est cliquable (pseudo-élément du lien de titre) : le texte du résumé ne
+  se sélectionne pas à la souris. Compromis accepté, la page de l'article contient le même
+  texte.
 - Les filtres ne sont pas reflétés dans l'URL : un lien partagé ouvre la liste complète.
   À ajouter si le besoin apparaît (`URLSearchParams`, sans dépendance).
 - La recherche ne porte que sur les métadonnées, pas sur le corps des articles. Une

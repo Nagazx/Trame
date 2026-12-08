@@ -156,6 +156,17 @@ const groupes = [
     color: var(--on-accent);
   }
 
+  /* Contraste élevé (Windows) : les couleurs ci-dessus sont remplacées, la sélection ne se
+     verrait plus. Couleurs système de sélection à la place. */
+  @media (forced-colors: active) {
+    .puce:has(:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
   /* Le bouton radio est masqué : le contour de focus passe sur l'étiquette. */
   .puce:has(:focus-visible) {
     outline: var(--line-strong) solid var(--green);

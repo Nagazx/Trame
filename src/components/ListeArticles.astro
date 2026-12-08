@@ -27,7 +27,11 @@ const atelier =
   {articles.length > 1 && (
     <FiltresArticles themes={themes} types={types} atelier={atelier} />
   )}
-  <section class="resultats" aria-label="Liste des articles">
+  <section class="resultats" aria-labelledby="titre-liste-articles">
+    {/* h2 masqué : les titres des cartes (h3) suivent le h1 de la page sans sauter de niveau. */}
+    <h2 id="titre-liste-articles" class="visuellement-masque">
+      Liste des articles
+    </h2>
     <p class="compteur" aria-live="polite" data-compteur>
       {libelleCompteur(articles.length)}
     </p>

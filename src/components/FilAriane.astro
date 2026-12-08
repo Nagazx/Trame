@@ -34,8 +34,11 @@ const { parents, courant } = Astro.props;
     font-size: var(--text-sm);
   }
 
+  /* Séparateur décoratif : texte alternatif vide pour qu'il ne soit pas lu (« barre
+     oblique »). Les navigateurs sans cette syntaxe gardent la première déclaration. */
   li + li::before {
     content: "/ ";
+    content: "/ " / "";
     color: var(--border-input);
   }
 </style>

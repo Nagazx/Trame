@@ -28,12 +28,19 @@ export interface Filtres {
   recherche: string;
 }
 
-/** Minuscules, sans accents, espaces réduits : « Réseau  IPv6 » → « reseau ipv6 ». */
+/**
+ * Minuscules, sans accents, espaces réduits : « Réseau  IPv6 » → « reseau ipv6 ».
+ * Ligatures et apostrophe typographique ramenées à ce qui se tape au clavier :
+ * « Au cœur de l’en-tête » → « au coeur de l'en-tete ».
+ */
 export function normaliser(texte: string): string {
   return texte
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .replace(/[’‘]/g, "'")
     .replace(/\s+/g, " ")
     .trim();
 }
