@@ -2,7 +2,7 @@
 // d'un segment, valeurs modifiables. Écrit uniquement via textContent, des attributs et une
 // propriété CSS (--avance) : aucune insertion de HTML.
 //
-// Contrat avec Atelier.astro (attributs data-*) :
+// Contrat avec Atelier.astro et ses sous-composants (attributs data-*) :
 //   [data-atelier-tcp]           racine, rendue hidden ; révélée une fois tout branché
 //   [data-lecture]               bouton Lecture / Pause, avec [data-icone-lecture] et
 //                                [data-libelle-lecture]
@@ -10,7 +10,9 @@
 //   input[name=vitesse-tcp]      boutons radio 0,5 / 1 / 2
 //   [data-etape], [data-etat-client], [data-etat-serveur]
 //   [data-ligne="i"]             ligne du schéma : data-statut, aria-pressed, [data-libelle]
-//   [data-champ="nom"]           champ de saisie, avec [data-erreur="nom"]
+//   [data-champ="nom"]           champ de saisie, avec [data-aide="nom"] (dans son
+//                                aria-describedby) et [data-erreur="nom"] (ajoutée au
+//                                aria-describedby seulement quand la valeur est invalide)
 //   [data-alerte-mss]            note « plus que la MSS typique »
 //   [data-detail-*]              panneau de détail
 //   [data-annonce]               zone aria-live
@@ -61,17 +63,22 @@ function attribut(element: Element, nom: string, valeur: string): void {
 function elements(racine: HTMLElement) {
   const champ = (nom: keyof Valeurs) => ({
     saisie: requis(racine, `[data-champ="${nom}"]`, HTMLInputElement),
+    aide: requis(racine, `[data-aide="${nom}"]`, HTMLElement),
     erreur: requis(racine, `[data-erreur="${nom}"]`, HTMLElement),
   });
+  const vitesses = [
+    ...racine.querySelectorAll<HTMLInputElement>("input[name=vitesse-tcp]"),
+  ];
+  if (vitesses.length !== VITESSES.length) {
+    throw new Error("Atelier TCP : boutons de vitesse incomplets.");
+  }
   return {
     lecture: requis(racine, "[data-lecture]", HTMLButtonElement),
     iconeLecture: requis(racine, "[data-icone-lecture]", HTMLElement),
     libelleLecture: requis(racine, "[data-libelle-lecture]", HTMLElement),
     suivant: requis(racine, "[data-suivant]", HTMLButtonElement),
     reinitialiser: requis(racine, "[data-reinitialiser]", HTMLButtonElement),
-    vitesses: [
-      ...racine.querySelectorAll<HTMLInputElement>("input[name=vitesse-tcp]"),
-    ],
+    vitesses,
     etape: requis(racine, "[data-etape]", HTMLElement),
     etatClient: requis(racine, "[data-etat-client]", HTMLElement),
     etatServeur: requis(racine, "[data-etat-serveur]", HTMLElement),
@@ -103,6 +110,22 @@ function elements(racine: HTMLElement) {
 export function initialiserAtelierTcp(): void {
   const racine = document.querySelector("[data-atelier-tcp]");
   if (!(racine instanceof HTMLElement)) return;
+  try {
+    brancher(racine);
+  } catch (erreur) {
+    // Balisage incomplet ou API absente : un message plutôt qu'un atelier à moitié branché
+    // (la page garantit seulement le message <noscript>, pas ce cas).
+    console.error(erreur);
+    const message = document.createElement("p");
+    message.textContent =
+      "L'atelier n'a pas pu démarrer. Le texte de la page reste valable ; " +
+      "l'erreur est détaillée dans la console du navigateur.";
+    racine.replaceChildren(message);
+  }
+  racine.hidden = false;
+}
+
+function brancher(racine: HTMLElement): void {
   const ui = elements(racine);
   const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -155,7 +178,11 @@ export function initialiserAtelierTcp(): void {
     ecrire(ui.etatServeur, serveur);
     attribut(ui.etatServeur, "data-etat", serveur);
 
-    const affiche = segmentAffiche(avancement, selection);
+    // En mouvement réduit, le segment en vol n'est pas montré : le détail suit le dernier arrivé.
+    const affiche = segmentAffiche(
+      reduit ? { livres, progression: 0 } : avancement,
+      selection,
+    );
     ui.lignes.forEach(({ bouton, libelle }, i) => {
       // Mouvement réduit : pas de paquet qui glisse, le segment apparaît à son arrivée.
       const enVol = i === livres && progression > 0 && !reduit;
@@ -182,6 +209,9 @@ export function initialiserAtelierTcp(): void {
     ecrire(ui.detail.tcpdump, segment.tcpdump);
 
     ui.alerteMss.hidden = valeurs.longueur <= MSS_ETHERNET;
+    // aria-disabled plutôt que disabled : le bouton garde le focus clavier et peut expliquer
+    // pourquoi il ne fait plus rien.
+    attribut(ui.suivant, "aria-disabled", String(termine()));
   }
 
   function boucle(instant: number): void {
@@ -225,12 +255,15 @@ export function initialiserAtelierTcp(): void {
   });
 
   ui.suivant.addEventListener("click", () => {
+    if (termine()) {
+      ui.annonce.textContent =
+        "Échange terminé : utilisez Rejouer ou Réinitialiser.";
+      return;
+    }
     arreter();
     selection = null;
-    if (!termine()) {
-      avancement = { livres: avancement.livres + 1, progression: 0 };
-      annoncerArrivee(avancement.livres - 1);
-    }
+    avancement = { livres: avancement.livres + 1, progression: 0 };
+    annoncerArrivee(avancement.livres - 1);
     afficher();
   });
 
@@ -243,12 +276,13 @@ export function initialiserAtelierTcp(): void {
     afficher();
   });
 
-  for (const radio of ui.vitesses) {
-    radio.addEventListener("change", () => {
-      const choisie = Number(radio.value);
-      if (radio.checked && VITESSES.includes(choisie)) vitesse = choisie;
-    });
+  function lireVitesse(): void {
+    const choisie = Number(ui.vitesses.find((radio) => radio.checked)?.value);
+    if (VITESSES.includes(choisie)) vitesse = choisie;
   }
+
+  for (const radio of ui.vitesses)
+    radio.addEventListener("change", lireVitesse);
 
   ui.lignes.forEach(({ bouton }, i) => {
     bouton.addEventListener("click", () => {
@@ -258,23 +292,38 @@ export function initialiserAtelierTcp(): void {
     });
   });
 
-  for (const nom of Object.keys(ui.champs) as (keyof Valeurs)[]) {
-    const { saisie, erreur } = ui.champs[nom];
-    saisie.addEventListener("input", () => {
-      const valeur = lireEntier(saisie.value, BORNES[nom]);
-      const invalide = valeur === null;
-      attribut(saisie, "aria-invalid", String(invalide));
-      erreur.hidden = !invalide;
-      if (invalide) return;
-      valeurs[nom] = valeur;
+  const noms = Object.keys(ui.champs) as (keyof Valeurs)[];
+
+  /** Valeur valide : retenue. Sinon : erreur affichée et reliée au champ, ancienne valeur gardée. */
+  function lireChamp(nom: keyof Valeurs): void {
+    const { saisie, aide, erreur } = ui.champs[nom];
+    const valeur = lireEntier(saisie.value, BORNES[nom]);
+    const invalide = valeur === null;
+    attribut(saisie, "aria-invalid", String(invalide));
+    attribut(
+      saisie,
+      "aria-describedby",
+      invalide ? `${aide.id} ${erreur.id}` : aide.id,
+    );
+    erreur.hidden = !invalide;
+    if (!invalide) valeurs[nom] = valeur;
+  }
+
+  for (const nom of noms) {
+    ui.champs[nom].saisie.addEventListener("input", () => {
+      lireChamp(nom);
       segments = calculerSegments(valeurs);
       afficher();
     });
   }
 
-  // La préférence de mouvement peut changer pendant la lecture.
-  mouvementReduit.addEventListener("change", afficher);
+  // Le navigateur peut restaurer des saisies (retour arrière, rechargement) : l'état part de
+  // ce qui est affiché, pas des valeurs par défaut.
+  for (const nom of noms) lireChamp(nom);
+  segments = calculerSegments(valeurs);
+  lireVitesse();
 
   afficher();
-  racine.hidden = false;
+  // La préférence de mouvement peut changer pendant la lecture.
+  mouvementReduit.addEventListener("change", afficher);
 }

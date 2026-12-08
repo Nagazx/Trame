@@ -11,8 +11,12 @@ export const SEQ_MAX = MODULO_SEQ - 1;
 const EN_TETES = 20 + 20;
 /** MSS typique sur Ethernet : 1500 octets de paquet IP par trame (RFC 894), moins les en-têtes. */
 export const MSS_ETHERNET = 1500 - EN_TETES;
-/** Avec l'option Timestamps : 10 octets, 12 avec le bourrage (RFC 7323). */
-export const MSS_ETHERNET_TIMESTAMPS = MSS_ETHERNET - 12;
+/**
+ * Données par segment avec l'option Timestamps (10 octets, 12 avec le bourrage, RFC 7323) :
+ * la MSS annoncée reste MSS_ETHERNET, mais l'option prend de la place dans chaque segment
+ * (la taille effective retranche les options TCP, RFC 9293 §3.7.1).
+ */
+export const DONNEES_AVEC_TIMESTAMPS = MSS_ETHERNET - 12;
 /** Limite absolue : 65 535 octets par paquet IPv4 (RFC 791), moins les en-têtes. */
 export const LONGUEUR_MAX = 65_535 - EN_TETES;
 
@@ -50,7 +54,10 @@ export interface Segment {
   /** Calcul de la valeur qui change dans ce segment. */
   calcul: string;
   explication: string;
-  /** Ligne au format de `tcpdump -S` (numéros absolus), options TCP omises. */
+  /**
+   * Ligne de type `tcpdump -S` (numéros absolus), simplifiée : sans horodatage, ports en
+   * chiffres, options TCP omises, fenêtres d'exemple.
+   */
   tcpdump: string;
 }
 
@@ -81,6 +88,11 @@ export const CLIENT = { ip: "192.168.1.10", port: 51234 };
 export const SERVEUR = { ip: "192.168.1.20", port: 80 };
 const C = `${CLIENT.ip}.${String(CLIENT.port)}`;
 const S = `${SERVEUR.ip}.${String(SERVEUR.port)}`;
+
+/** Nombre affiché en français : 4 294 967 295, 0,5. */
+export function nombreFr(n: number): string {
+  return n.toLocaleString("fr-FR");
+}
 
 /** a + b modulo 2^32. Les deux opérandes restent sous 2^53 : calcul exact en double. */
 export function ajouter(a: number, b: number): number {
