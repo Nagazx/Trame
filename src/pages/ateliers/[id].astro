@@ -43,19 +43,28 @@ const INTERACTIFS: Partial<Record<string, { default: ComposantAtelier }>> =
 
 // Les styles de tous ces composants, brouillons compris, finissent dans la feuille de cette
 // page (vérifié : un glob paresseux les relie aussi tous). Un style global modifierait donc
-// toutes les pages d'ateliers, même depuis un brouillon : build en échec.
-const SOURCES = import.meta.glob<string>("../../ateliers/**/*.{astro,ts,css}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+// toutes les pages d'ateliers, même depuis un brouillon : build en échec. Seuls les styles
+// scopés passent : <style> d'Astro et CSS Modules (*.module.css, classes renommées).
+// Les composants Preact (.tsx) n'insèrent pas de HTML brut et n'écrivent pas d'attribut
+// style au rendu (la CSP le bloquerait) : les styles dynamiques passent par le CSSOM.
+const SOURCES = import.meta.glob<string>(
+  "../../ateliers/**/*.{astro,ts,tsx,css}",
+  { query: "?raw", import: "default", eager: true },
+);
+const INTERDITS: readonly [RegExp, string][] = [
+  [/is:(?:global|inline)/, "is:global / is:inline"],
+  [/:global\b/, ":global"],
+  [/@import\b/, "@import"],
+  [/(?<!\.module)\.css["'?]/, "import d'un .css non module"],
+  [/dangerouslySetInnerHTML/, "dangerouslySetInnerHTML"],
+  [/\bstyle=\{/, "prop style (attribut inline bloqué par la CSP)"],
+];
 for (const [chemin, source] of Object.entries(SOURCES)) {
-  if (
-    chemin.endsWith(".css") ||
-    /is:(?:global|inline)|:global\(|\.css["'?]/.test(source)
-  ) {
+  const motif = INTERDITS.find(([regle]) => regle.test(source));
+  const cssGlobal = chemin.endsWith(".css") && !chemin.endsWith(".module.css");
+  if (motif || cssGlobal) {
     throw new Error(
-      `${chemin} : is:global, is:inline, :global() et import .css interdits dans un atelier (docs/decisions/2026-12-08-pages-ateliers.md).`,
+      `${chemin} : ${motif ? motif[1] : "fichier .css non module"} interdit dans un atelier (docs/decisions/2026-12-08-pages-ateliers.md).`,
     );
   }
 }
@@ -209,8 +218,10 @@ const articles = await articlesAssocies(atelier);
   }
 
   /* Racine du composant tant que son script ne l'a pas révélée : un display: grid ou flex
-     du composant l'emporterait sur le masquage par défaut de l'attribut hidden. */
-  .interactif > :global([hidden]) {
+     du composant l'emporterait sur le masquage par défaut de l'attribut hidden. Un îlot
+     Preact est enveloppé dans <astro-island> : sa racine est un niveau plus bas. */
+  .interactif > :global([hidden]),
+  .interactif > :global(astro-island > [hidden]) {
     display: none;
   }
 

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
+import preact from "@astrojs/preact";
 
 // Polices auto-hébergées : Astro les télécharge depuis Fontsource au build et les sert depuis
 // notre domaine (font-src 'self'). Aucune dépendance npm, aucune requête tierce côté visiteur.
@@ -8,6 +9,10 @@ import { defineConfig, fontProviders } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  // Preact pour les ateliers interactifs (îlots) : API de React, environ 3 Ko.
+  // Source : https://docs.astro.build/en/guides/integrations-guide/preact/
+  integrations: [preact()],
+
   fonts: [
     {
       provider: fontProviders.fontsource(),
