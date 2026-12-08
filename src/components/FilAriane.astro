@@ -1,0 +1,44 @@
+---
+// Fil d'Ariane : chaque niveau est un lien, sauf le dernier (page courante).
+interface Props {
+  /** Niveaux parents, du plus haut au plus proche. */
+  parents: { label: string; href: string }[];
+  /** Titre de la page courante. */
+  courant: string;
+}
+
+const { parents, courant } = Astro.props;
+---
+
+<nav class="ariane" aria-label="Fil d'Ariane">
+  <ol>
+    {parents.map(({ label, href }) => (
+      <li>
+        <a href={href}>{label}</a>
+      </li>
+    ))}
+    <li aria-current="page">{courant}</li>
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* Séparateur décoratif : texte alternatif vide pour qu'il ne soit pas lu (« barre
+     oblique »). Les navigateurs sans cette syntaxe gardent la première déclaration. */
+  li + li::before {
+    content: "/ ";
+    content: "/ " / "";
+    color: var(--border-input);
+  }
+</style>

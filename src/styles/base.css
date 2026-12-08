@@ -26,8 +26,11 @@ body {
   line-height: var(--leading);
 }
 
+/* width : élément flex à marges auto (.conteneur), il prendrait sinon la largeur de son
+   contenu au lieu de celle du conteneur. */
 main {
   flex: 1;
+  width: 100%;
 }
 
 h1,
