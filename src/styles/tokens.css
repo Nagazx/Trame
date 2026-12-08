@@ -110,4 +110,22 @@
   --line-accent: 4px; /* bord coloré des encadrés */
   --filtres-width: 240px; /* colonne des filtres de la liste d'articles */
   --check-size: 18px; /* case à cocher */
+
+  /* Atelier « poignée de main TCP » */
+  --atelier-scene-min: 640px; /* colonne du schéma animé */
+  --atelier-panneau-min: 320px; /* colonne des valeurs et du détail */
+  --seq-acteur-atelier: clamp(
+    5.5rem,
+    22vw,
+    8rem
+  ); /* colonnes Client / Serveur */
+  --seq-row-atelier: 72px; /* hauteur d'un segment */
+  --seq-libelle-top: 12px; /* libellé au-dessus de la flèche */
+  --seq-trait-top: 44px; /* position verticale de la flèche */
+  --seq-libelle-size: clamp(
+    0.6875rem,
+    2.5vw,
+    0.875rem
+  ); /* libellé : 11 à 14 px */
+  --annotation-rotation: -1deg; /* annotation manuscrite */
 }
