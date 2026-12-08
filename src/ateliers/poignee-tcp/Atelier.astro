@@ -1,0 +1,76 @@
+---
+// Atelier « poignée de main TCP » : schéma de séquence animé, valeurs modifiables, détail du
+// segment choisi. Rendu au build avec les valeurs par défaut (echange.ts) ; le script
+// (controleur.ts) le met à jour et révèle la racine, rendue avec hidden (contrat de
+// src/pages/ateliers/[id].astro). Aucun HTML inséré par le script : textContent et attributs.
+import Commandes from "./Commandes.astro";
+import Detail from "./Detail.astro";
+import Schema from "./Schema.astro";
+import Valeurs from "./Valeurs.astro";
+import {
+  AVANCEMENT_INITIAL,
+  VALEURS_DEFAUT,
+  calculerSegments,
+  etats,
+  segmentAffiche,
+} from "./echange";
+
+const segments = calculerSegments(VALEURS_DEFAUT);
+const { client, serveur } = etats(AVANCEMENT_INITIAL);
+const affiche = segmentAffiche(AVANCEMENT_INITIAL, null);
+---
+
+<div class="atelier" data-atelier-tcp hidden>
+  <section class="scene" aria-labelledby="titre-scene">
+    <h2 id="titre-scene" class="visuellement-masque">
+      Animation de l'échange
+    </h2>
+    <Commandes />
+    <Schema
+      segments={segments}
+      affiche={affiche}
+      client={client}
+      serveur={serveur}
+    />
+  </section>
+
+  <div class="panneaux">
+    <Valeurs />
+    <Detail segment={segments[affiche]} index={affiche} />
+  </div>
+
+  <p class="visuellement-masque" aria-live="polite" data-annonce></p>
+</div>
+
+<script>
+  import { initialiserAtelierTcp } from "./controleur";
+
+  initialiserAtelierTcp();
+</script>
+
+<style>
+  .atelier {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .scene {
+    flex: var(--flex-remplir) 1 var(--atelier-scene-min);
+    min-width: 0;
+    background: var(--surface);
+    border: var(--line) solid var(--ink);
+    box-shadow: var(--shadow-hard);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .panneaux {
+    flex: 1 1 var(--atelier-panneau-min);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+</style>

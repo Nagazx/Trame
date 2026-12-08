@@ -1,0 +1,147 @@
+---
+// Commandes de l'atelier TCP : lecture / pause, segment suivant, réinitialisation, vitesse.
+// Branchées par controleur.ts (attributs data-*).
+import { nombreFr } from "./echange";
+
+const vitesses = [0.5, 1, 2];
+---
+
+<div class="commandes">
+  <div class="boutons">
+    <button type="button" class="bouton principal" data-lecture>
+      <span aria-hidden="true" data-icone-lecture>
+        ▶
+      </span>
+      <span data-libelle-lecture>Lecture</span>
+    </button>
+    <button type="button" class="bouton" data-suivant>
+      Segment suivant
+    </button>
+    <button type="button" class="bouton" data-reinitialiser>
+      Réinitialiser
+    </button>
+  </div>
+  <fieldset class="vitesse">
+    <legend>Vitesse</legend>
+    <div class="puces">
+      {vitesses.map((v) => (
+        <label class="puce">
+          <input
+            class="visuellement-masque"
+            type="radio"
+            name="vitesse-tcp"
+            value={v}
+            checked={v === 1}
+            autocomplete="off"
+          />
+          <span>{nombreFr(v)}×</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+</div>
+
+<style>
+  .commandes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--line) solid var(--divider);
+  }
+
+  .boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    padding-inline: var(--space-4);
+    background: transparent;
+    border: var(--line) solid var(--border-input);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .bouton:hover {
+    border-color: var(--ink);
+  }
+
+  /* Échange terminé : le bouton reste focalisable (pas disabled) et annonce pourquoi il
+     ne fait rien. */
+  .bouton[aria-disabled="true"] {
+    border-color: var(--divider);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .principal {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-accent);
+    font-weight: 600;
+    box-shadow: var(--shadow-btn);
+  }
+
+  .vitesse {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    padding: 0;
+    color: var(--muted);
+  }
+
+  .puces {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .puce {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    border: var(--line) solid var(--border-input);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .puce:has(:checked) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .puce:has(:focus-visible) {
+    outline: var(--line-strong) solid var(--green);
+    outline-offset: var(--line-strong);
+  }
+
+  @media (forced-colors: active) {
+    .puce:has(:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>

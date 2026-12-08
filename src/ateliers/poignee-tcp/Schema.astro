@@ -1,0 +1,330 @@
+---
+// Schéma de séquence de l'atelier TCP : Client / Serveur avec leur état, une ligne par
+// segment (bouton qui affiche son détail), légende. controleur.ts met à jour data-statut,
+// aria-pressed, les libellés et --avance (segment en vol).
+import {
+  CLIENT,
+  LIBELLES_SENS,
+  NOMBRE_SEGMENTS,
+  SERVEUR,
+  resumeSegment,
+  type EtatTcp,
+  type Segment,
+} from "./echange";
+
+interface Props {
+  segments: Segment[];
+  /** Index du segment dont le détail est affiché. */
+  affiche: number;
+  client: EtatTcp;
+  serveur: EtatTcp;
+}
+
+const { segments, affiche, client, serveur } = Astro.props;
+---
+
+<div class="schema">
+  <div class="acteurs">
+    <p class="acteur">
+      <span class="nom">Client</span>
+      <span class="adresse">
+        {CLIENT.ip}:{CLIENT.port}
+      </span>
+      <span class="etat" data-etat-client data-etat={client}>
+        {client}
+      </span>
+    </p>
+    <p class="etape" data-etape>
+      segment 1 / {NOMBRE_SEGMENTS}
+    </p>
+    <p class="acteur">
+      <span class="nom">Serveur</span>
+      <span class="adresse">
+        {SERVEUR.ip}:{SERVEUR.port}
+      </span>
+      <span class="etat" data-etat-serveur data-etat={serveur}>
+        {serveur}
+      </span>
+    </p>
+  </div>
+
+  <ol class="lignes">
+    {segments.map((segment, i) => (
+      <li>
+        <button
+          type="button"
+          class="ligne"
+          data-ligne={i}
+          data-sens={segment.sens}
+          data-statut="a-venir"
+          aria-pressed={i === affiche ? "true" : "false"}
+        >
+          <span class="vie" aria-hidden="true" />
+          <span class="trajet">
+            <span class="libelle" data-libelle>
+              {resumeSegment(segment, i)}
+            </span>
+            <span class="visuellement-masque">
+              , {LIBELLES_SENS[segment.sens].phrase}
+            </span>
+            <span class="trait" aria-hidden="true" />
+            <span class="plein" aria-hidden="true" />
+            <span class="pointe" aria-hidden="true" />
+            <span class="paquet" aria-hidden="true">
+              {segment.drapeaux}
+            </span>
+          </span>
+          <span class="vie" aria-hidden="true" />
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <p class="legende">
+    <span>
+      <span class="cs" aria-hidden="true">
+        ━━▶
+      </span>{" "}
+      client → serveur
+    </span>
+    <span>
+      <span class="sc" aria-hidden="true">
+        ◀━━
+      </span>{" "}
+      serveur → client
+    </span>
+    <span>temps ↓ · choisissez une ligne pour voir le segment</span>
+  </p>
+</div>
+
+<style>
+  .schema {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+
+  .acteurs,
+  .ligne {
+    display: grid;
+    grid-template-columns:
+      var(--seq-acteur-atelier) minmax(0, 1fr)
+      var(--seq-acteur-atelier);
+  }
+
+  .acteurs {
+    align-items: end;
+    margin-bottom: var(--space-2);
+  }
+
+  .acteur {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    text-align: center;
+  }
+
+  .nom {
+    font-family: var(--font-display);
+    font-size: var(--text-lead);
+    font-weight: 700;
+  }
+
+  .adresse {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .etat {
+    padding: 0 var(--space-2);
+    background: var(--divider);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .etat[data-etat="SYN-SENT"],
+  .etat[data-etat="SYN-RECEIVED"] {
+    background: var(--tint-blue);
+    color: var(--blue);
+  }
+
+  .etat[data-etat="ESTABLISHED"] {
+    background: var(--tint-green);
+    color: var(--green);
+  }
+
+  .etape {
+    margin: 0;
+    padding-bottom: var(--space-1);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .lignes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ligne {
+    width: 100%;
+    height: var(--seq-row-atelier);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .ligne[aria-pressed="true"] {
+    background: var(--divider);
+  }
+
+  .ligne:focus-visible {
+    outline: var(--line-strong) solid var(--green);
+    outline-offset: calc(-1 * var(--line-strong));
+  }
+
+  .vie {
+    justify-self: center;
+    border-left: var(--line-strong) solid var(--border-input);
+  }
+
+  .ligne[data-sens="client-serveur"] {
+    --couleur: var(--blue);
+  }
+
+  .ligne[data-sens="serveur-client"] {
+    --couleur: var(--coral);
+  }
+
+  /* Le trajet déborde de la moitié des colonnes Client / Serveur : les flèches partent et
+     arrivent sur les lignes de vie, et le libellé gagne de la place sur petit écran. */
+  .trajet {
+    position: relative;
+    margin-inline: calc(var(--seq-acteur-atelier) / -2);
+  }
+
+  .libelle {
+    position: absolute;
+    inset-inline: var(--space-2);
+    top: var(--seq-libelle-top);
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--seq-libelle-size);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Trajet à venir : pointillés. Le trait plein avance avec --avance (0 à 1), écrit par le
+     script pour le segment en vol ; un segment arrivé est plein. */
+  .trait,
+  .plein {
+    position: absolute;
+    top: var(--seq-trait-top);
+  }
+
+  .trait {
+    inset-inline: 0;
+    border-top: var(--line-strong) dashed var(--border-input);
+  }
+
+  .plein {
+    width: calc(var(--avance, 0) * 100%);
+    border-top: var(--line-strong) solid var(--couleur);
+  }
+
+  [data-sens="client-serveur"] .plein {
+    left: 0;
+  }
+
+  [data-sens="serveur-client"] .plein {
+    right: 0;
+  }
+
+  .pointe {
+    display: none;
+    position: absolute;
+    top: calc(var(--seq-trait-top) - var(--arrow-half) + var(--line));
+    border-block: var(--arrow-half) solid transparent;
+  }
+
+  [data-sens="client-serveur"] .pointe {
+    right: 0;
+    border-left: var(--arrow-head) solid var(--couleur);
+  }
+
+  [data-sens="serveur-client"] .pointe {
+    left: 0;
+    border-right: var(--arrow-head) solid var(--couleur);
+  }
+
+  .paquet {
+    display: none;
+    position: absolute;
+    top: var(--seq-trait-top);
+    padding: 0 var(--space-2);
+    background: var(--couleur);
+    color: var(--on-accent);
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+
+  [data-sens="client-serveur"] .paquet {
+    left: calc(var(--avance, 0) * 100%);
+  }
+
+  [data-sens="serveur-client"] .paquet {
+    left: calc((1 - var(--avance, 0)) * 100%);
+  }
+
+  [data-statut="en-vol"] .libelle,
+  [data-statut="arrive"] .libelle {
+    color: var(--couleur);
+  }
+
+  [data-statut="en-vol"] .paquet {
+    display: block;
+  }
+
+  [data-statut="arrive"] {
+    --avance: 1;
+  }
+
+  [data-statut="arrive"] .pointe {
+    display: block;
+  }
+
+  /* Contraste élevé (Windows) : le fond de la ligne choisie disparaît. Libellé souligné à
+     la place, sans gêner le contour de focus. */
+  @media (forced-colors: active) {
+    .ligne[aria-pressed="true"] .libelle {
+      text-decoration: underline;
+      text-decoration-thickness: var(--line-strong);
+    }
+  }
+
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--divider);
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+
+  .cs {
+    color: var(--blue);
+  }
+
+  .sc {
+    color: var(--coral);
+  }
+</style>
