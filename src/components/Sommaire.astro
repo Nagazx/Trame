@@ -1,0 +1,64 @@
+---
+// Sommaire d'un article : titres de niveau 2, numérotés comme les sections (§1, §2…).
+// Pas de suivi du défilement (demanderait du JavaScript, interdit hors ateliers).
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  sections: MarkdownHeading[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="sommaire" aria-labelledby="titre-sommaire">
+  <h2 id="titre-sommaire" class="titre">
+    Sommaire
+  </h2>
+  <ol>
+    {sections.map(({ slug, text }) => (
+      <li>
+        <a href={`#${slug}`}>{text}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .titre {
+    margin-bottom: var(--space-3);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: section;
+    font-size: var(--text-sm);
+  }
+
+  li {
+    counter-increment: section;
+    padding-block: var(--space-1);
+    border-left: var(--line) solid var(--border);
+    padding-left: var(--space-3);
+  }
+
+  li::before {
+    content: "§" counter(section) " ";
+    color: var(--coral);
+    font-family: var(--font-mono);
+  }
+
+  a {
+    color: var(--ink-2);
+  }
+
+  a:hover {
+    color: var(--blue-hover);
+  }
+</style>

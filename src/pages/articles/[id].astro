@@ -1,0 +1,175 @@
+---
+// Page d'un article : en-tête (thème, titre, chapô, méta), sommaire, atelier associé, corps.
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import CarteAtelier from "../../components/CarteAtelier.astro";
+import Etiquette from "../../components/Etiquette.astro";
+import Sommaire from "../../components/Sommaire.astro";
+import {
+  articlesPublies,
+  atelierAssocie,
+  formaterDate,
+  minutesDeLecture,
+  rubriqueRoutee,
+  verifierEncadres,
+} from "../../lib/contenu";
+import "../../styles/prose.css";
+
+export const getStaticPaths = (async () => {
+  const articles = await articlesPublies();
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { article } = Astro.props;
+const { titre, description, theme, type, publie, misAJour, draft } =
+  article.data;
+verifierEncadres(article);
+const { Content, headings } = await render(article);
+const sections = headings.filter((h) => h.depth === 2);
+const atelier = await atelierAssocie(article);
+const carteAtelier = rubriqueRoutee("ateliers") ? atelier : undefined;
+const listeRoutee = rubriqueRoutee("articles");
+const iso = (d: Date): string => d.toISOString().slice(0, 10);
+---
+
+<Base titre={titre} description={description}>
+  <article class="article">
+    <nav class="ariane" aria-label="Fil d'Ariane">
+      <ol>
+        <li>
+          <a href="/">Accueil</a>
+        </li>
+        <li>{listeRoutee ? <a href="/articles">Articles</a> : "Articles"}</li>
+        <li aria-current="page">{titre}</li>
+      </ol>
+    </nav>
+
+    <header class="entete">
+      {draft && (
+        <p class="brouillon">
+          Brouillon : non publié, visible en local seulement.
+        </p>
+      )}
+      <p class="etiquettes">
+        <Etiquette theme={theme} />
+        {atelier && <Etiquette atelier />}
+      </p>
+      <h1>{titre}</h1>
+      <p class="chapo">{description}</p>
+      <p class="meta">
+        <span>{type}</span>
+        <span>
+          publié le <time datetime={iso(publie)}>{formaterDate(publie)}</time>
+        </span>
+        {misAJour && (
+          <span>
+            mis à jour le{" "}
+            <time datetime={iso(misAJour)}>{formaterDate(misAJour)}</time>
+          </span>
+        )}
+        <span>{minutesDeLecture(article.body)} min de lecture</span>
+      </p>
+    </header>
+
+    <div class="colonnes">
+      {(sections.length > 0 || carteAtelier) && (
+        <aside class="laterale" aria-label="Navigation de l'article">
+          {sections.length > 0 && <Sommaire sections={sections} />}
+          {carteAtelier && <CarteAtelier atelier={carteAtelier} />}
+        </aside>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .article {
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .ariane ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .ariane li + li::before {
+    content: "/ ";
+    color: var(--border-input);
+  }
+
+  .entete {
+    max-width: var(--reading-width);
+    margin-bottom: var(--space-7);
+  }
+
+  .brouillon {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: var(--line) solid var(--yellow);
+    color: var(--yellow);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+  }
+
+  .chapo {
+    margin: var(--space-5) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-lead);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-4) 0 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* Deux colonnes qui passent en pile d'elles-mêmes quand la place manque (flex-wrap),
+     sans media query. 999 : le corps prend toute la place restante. */
+  .colonnes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+
+  .laterale {
+    flex: 1 1 var(--toc-width);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    position: sticky;
+    top: var(--sticky-top);
+  }
+
+  .prose {
+    flex: 999 1 var(--col-texte-min);
+    min-width: 0;
+  }
+</style>

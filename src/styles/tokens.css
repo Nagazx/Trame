@@ -105,4 +105,7 @@
   --col-texte-min: 480px; /* hero : colonne texte avant passage en pile */
   --col-illustration-min: 420px;
   --card-min: 280px; /* grille de cartes */
+  --toc-width: 220px; /* colonne sommaire + atelier de la page d'article */
+  --sticky-top: var(--space-5);
+  --line-accent: 4px; /* bord coloré des encadrés */
 }
