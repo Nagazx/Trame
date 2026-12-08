@@ -123,9 +123,17 @@ export async function atelierAssocie(
  */
 export function verifierEncadres(article: CollectionEntry<"articles">): void {
   const autorises: readonly string[] = ENCADRES;
-  for (const [, type = ""] of (article.body ?? "").matchAll(
-    /data-encadre="([^"]*)"/g,
-  )) {
+  // Le code (blocs ``` ou ~~~, code en ligne) peut montrer la syntaxe sans l'utiliser : ignoré.
+  const texte = (article.body ?? "")
+    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
+    .replace(/`[^`\n]*`/g, "");
+  // Toutes les écritures de l'attribut : "x", 'x', x, ou attribut nu (valeur vide).
+  const attribut =
+    /data-encadre(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  for (const correspondance of texte.matchAll(attribut)) {
+    // TypeScript type les groupes en string, mais un groupe non capturé vaut undefined.
+    const groupes: (string | undefined)[] = correspondance.slice(1);
+    const type = groupes.find((g) => g !== undefined) ?? "";
     if (!autorises.includes(type)) {
       throw new Error(
         `Article « ${article.id} » : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,

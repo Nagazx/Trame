@@ -8,12 +8,12 @@ interface Props {
 }
 
 const { sections } = Astro.props;
+// Pas d'id fixe sur le titre (nav nommée par aria-label) : il pourrait entrer en collision
+// avec le slug d'un titre de l'article (« ## Titre sommaire »).
 ---
 
-<nav class="sommaire" aria-labelledby="titre-sommaire">
-  <h2 id="titre-sommaire" class="titre">
-    Sommaire
-  </h2>
+<nav class="sommaire" aria-label="Sommaire">
+  <h2 class="titre">Sommaire</h2>
   <ol>
     {sections.map(({ slug, text }) => (
       <li>

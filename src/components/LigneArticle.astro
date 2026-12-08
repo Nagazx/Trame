@@ -1,7 +1,11 @@
 ---
 // Entrée d'une liste d'articles : thème, type, durée de lecture, atelier associé, titre, résumé.
 import type { CollectionEntry } from "astro:content";
-import { atelierAssocie, minutesDeLecture } from "../lib/contenu";
+import {
+  atelierAssocie,
+  minutesDeLecture,
+  rubriqueRoutee,
+} from "../lib/contenu";
 import Etiquette from "./Etiquette.astro";
 
 interface Props {
@@ -10,7 +14,10 @@ interface Props {
 
 const { article } = Astro.props;
 const { titre, description, theme, type, draft } = article.data;
+// Résolu dans tous les cas (le build échoue si la référence est cassée), mais l'étiquette
+// n'est montrée que si l'atelier est atteignable.
 const atelier = await atelierAssocie(article);
+const atelierAtteignable = atelier !== undefined && rubriqueRoutee("ateliers");
 const minutes = minutesDeLecture(article.body);
 ---
 
@@ -20,7 +27,7 @@ const minutes = minutesDeLecture(article.body);
     <span>
       {type} · {minutes} min
     </span>
-    {atelier && <Etiquette atelier />}
+    {atelierAtteignable && <Etiquette atelier />}
     {draft && <span class="brouillon">brouillon</span>}
   </p>
   <h3>

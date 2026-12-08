@@ -68,11 +68,10 @@
   border-top: var(--line) solid var(--border);
 }
 
-/* Tableaux larges : défilement horizontal plutôt que débordement de la page. */
+/* Tableaux : pas de display: block pour défiler (fait perdre le rôle de tableau à certains
+   lecteurs d'écran). Le texte des cellules passe à la ligne à la place. */
 .prose table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
+  width: 100%;
   border-collapse: collapse;
   font-family: var(--font-body);
   font-size: var(--text-sm);
@@ -83,6 +82,7 @@
   padding: var(--space-2) var(--space-3);
   border: var(--line) solid var(--border);
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .prose th {
@@ -93,6 +93,9 @@
    Le titre vient du CSS pour être identique partout ; un type inconnu fait échouer le build
    (verifierEncadres, src/lib/contenu.ts). */
 .prose [data-encadre] {
+  --couleur: var(
+    --border-input
+  ); /* repli, jamais atteint en build (type vérifié) */
   margin: var(--space-6) 0;
   padding: var(--space-4) var(--space-5);
   border: var(--line) solid var(--border);

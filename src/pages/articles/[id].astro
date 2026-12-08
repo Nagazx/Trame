@@ -33,6 +33,8 @@ verifierEncadres(article);
 const { Content, headings } = await render(article);
 const sections = headings.filter((h) => h.depth === 2);
 const atelier = await atelierAssocie(article);
+// Atelier résolu dans tous les cas (build en échec si la référence est cassée), mais affiché
+// seulement s'il est atteignable : pas de promesse vers une page absente.
 const carteAtelier = rubriqueRoutee("ateliers") ? atelier : undefined;
 const listeRoutee = rubriqueRoutee("articles");
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
@@ -58,7 +60,7 @@ const iso = (d: Date): string => d.toISOString().slice(0, 10);
       )}
       <p class="etiquettes">
         <Etiquette theme={theme} />
-        {atelier && <Etiquette atelier />}
+        {carteAtelier && <Etiquette atelier />}
       </p>
       <h1>{titre}</h1>
       <p class="chapo">{description}</p>
@@ -151,7 +153,8 @@ const iso = (d: Date): string => d.toISOString().slice(0, 10);
   }
 
   /* Deux colonnes qui passent en pile d'elles-mêmes quand la place manque (flex-wrap),
-     sans media query. 999 : le corps prend toute la place restante. */
+     sans media query. Pas de sommaire figé (sticky) : une fois les colonnes empilées, il
+     recouvrirait le texte, et une media query ne peut pas lire les tokens. */
   .colonnes {
     display: flex;
     flex-wrap: wrap;
@@ -164,12 +167,10 @@ const iso = (d: Date): string => d.toISOString().slice(0, 10);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
-    position: sticky;
-    top: var(--sticky-top);
   }
 
   .prose {
-    flex: 999 1 var(--col-texte-min);
+    flex: var(--flex-remplir) 1 var(--col-texte-min);
     min-width: 0;
   }
 </style>
