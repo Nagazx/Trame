@@ -5,9 +5,10 @@
 // Composant interactif : src/ateliers/<id>/Atelier.astro, où <id> est l'id de l'entrée
 // (atelier.id : nom du fichier .md en minuscules et tirets, ou champ `slug`). Le dossier sert
 // de registre (docs/decisions/2026-12-08-pages-ateliers.md).
-// Contrat d'un composant : sa racine est rendue avec l'attribut hidden, et son script la
-// révèle une fois prêt. Sans JavaScript, seul le message <noscript> ci-dessous s'affiche.
-// Styles : uniquement le <style> scopé du composant (contrôlé plus bas).
+// Contrat d'un composant : sa racine est rendue avec l'attribut hidden et révélée une fois
+// l'atelier prêt (îlot Preact : à l'hydratation). Sans JavaScript, seul le message
+// <noscript> ci-dessous s'affiche. Styles : scopés uniquement (<style> d'Astro ou CSS
+// Modules), contrôlés plus bas par src/lib/garde-ateliers.ts.
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
@@ -19,6 +20,7 @@ import {
   ateliersPublies,
   verifierEncadres,
 } from "../../lib/contenu";
+import { raisonDuRefus } from "../../lib/garde-ateliers";
 import "../../styles/prose.css";
 
 export const getStaticPaths = (async () => {
@@ -41,30 +43,17 @@ const INTERACTIFS: Partial<Record<string, { default: ComposantAtelier }>> =
     { eager: true },
   );
 
-// Les styles de tous ces composants, brouillons compris, finissent dans la feuille de cette
-// page (vérifié : un glob paresseux les relie aussi tous). Un style global modifierait donc
-// toutes les pages d'ateliers, même depuis un brouillon : build en échec. Seuls les styles
-// scopés passent : <style> d'Astro et CSS Modules (*.module.css, classes renommées).
-// Les composants Preact (.tsx) n'insèrent pas de HTML brut et n'écrivent pas d'attribut
-// style au rendu (la CSP le bloquerait) : les styles dynamiques passent par le CSSOM.
+// Sources de tous les ateliers, brouillons compris : leurs styles finissent dans la feuille
+// de cette page. Un style global, un attribut style ou du HTML brut fait échouer le build.
 const SOURCES = import.meta.glob<string>(
   "../../ateliers/**/*.{astro,ts,tsx,css}",
   { query: "?raw", import: "default", eager: true },
 );
-const INTERDITS: readonly [RegExp, string][] = [
-  [/is:(?:global|inline)/, "is:global / is:inline"],
-  [/:global\b/, ":global"],
-  [/@import\b/, "@import"],
-  [/(?<!\.module)\.css["'?]/, "import d'un .css non module"],
-  [/dangerouslySetInnerHTML/, "dangerouslySetInnerHTML"],
-  [/\bstyle=\{/, "prop style (attribut inline bloqué par la CSP)"],
-];
 for (const [chemin, source] of Object.entries(SOURCES)) {
-  const motif = INTERDITS.find(([regle]) => regle.test(source));
-  const cssGlobal = chemin.endsWith(".css") && !chemin.endsWith(".module.css");
-  if (motif || cssGlobal) {
+  const raison = raisonDuRefus(chemin, source);
+  if (raison !== null) {
     throw new Error(
-      `${chemin} : ${motif ? motif[1] : "fichier .css non module"} interdit dans un atelier (docs/decisions/2026-12-08-pages-ateliers.md).`,
+      `${chemin} : ${raison}, interdit dans un atelier (src/lib/garde-ateliers.ts).`,
     );
   }
 }

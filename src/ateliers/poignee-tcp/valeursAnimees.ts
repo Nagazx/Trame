@@ -1,6 +1,6 @@
 // Valeurs affichées de l'atelier TCP : quand une saisie change, les nombres défilent vers leur
-// nouvelle valeur (et tout ce qui en découle se recalcule à chaque image). En mouvement
-// réduit, la nouvelle valeur s'affiche directement.
+// nouvelle valeur (et tout ce qui en découle se recalcule à chaque image). Instantané
+// (mouvement réduit, premier affichage) : la nouvelle valeur s'affiche directement.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { gsap } from "gsap";
 import type { Valeurs } from "./echange";
@@ -8,7 +8,10 @@ import type { Valeurs } from "./echange";
 /** Durée du défilement des nombres, en secondes. */
 const DUREE_TRANSITION = 0.6;
 
-export function useValeursAnimees(cible: Valeurs, reduit: boolean): Valeurs {
+export function useValeursAnimees(
+  cible: Valeurs,
+  instantane: boolean,
+): Valeurs {
   const [affichees, setAffichees] = useState(cible);
   /** Objet animé par GSAP : valeurs intermédiaires, non arrondies. */
   const courantes = useRef<Valeurs>({ ...cible });
@@ -16,7 +19,7 @@ export function useValeursAnimees(cible: Valeurs, reduit: boolean): Valeurs {
 
   useEffect(() => {
     const objectif: Valeurs = { isnClient, isnServeur, longueur };
-    if (reduit) {
+    if (instantane) {
       courantes.current = objectif;
       setAffichees(objectif);
       return undefined;
@@ -37,8 +40,8 @@ export function useValeursAnimees(cible: Valeurs, reduit: boolean): Valeurs {
     return () => {
       transition.kill();
     };
-  }, [isnClient, isnServeur, longueur, reduit]);
+  }, [isnClient, isnServeur, longueur, instantane]);
 
-  // Mouvement réduit : la valeur visée directement, sans attendre l'effet (une image).
-  return reduit ? cible : affichees;
+  // Instantané : la valeur visée directement, sans attendre l'effet (une image).
+  return instantane ? cible : affichees;
 }

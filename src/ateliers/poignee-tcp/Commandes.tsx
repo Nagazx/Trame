@@ -25,6 +25,29 @@ interface Props {
   onPosition: (segments: number) => void;
 }
 
+/**
+ * Curseur au clavier : un segment entier par flèche (le pas fin de 0,01 sert à la souris et
+ * au suivi de la lecture), Début et Fin aux extrémités. null : touche laissée au navigateur.
+ */
+function segmentClavier(touche: string, actuel: number): number | null {
+  switch (touche) {
+    case "ArrowRight":
+    case "ArrowUp":
+    case "PageUp":
+      return Math.min(Math.floor(actuel + 1e-6) + 1, NOMBRE_SEGMENTS);
+    case "ArrowLeft":
+    case "ArrowDown":
+    case "PageDown":
+      return Math.max(Math.ceil(actuel - 1e-6) - 1, 0);
+    case "Home":
+      return 0;
+    case "End":
+      return NOMBRE_SEGMENTS;
+    default:
+      return null;
+  }
+}
+
 export default function Commandes(props: Props) {
   return (
     <div class={styles.commandes}>
@@ -106,6 +129,15 @@ export default function Commandes(props: Props) {
           ref={props.curseur}
           onInput={(evenement) => {
             props.onPosition(Number(evenement.currentTarget.value));
+          }}
+          onKeyDown={(evenement) => {
+            const cible = segmentClavier(
+              evenement.key,
+              Number(evenement.currentTarget.value),
+            );
+            if (cible === null) return;
+            evenement.preventDefault();
+            props.onPosition(cible);
           }}
           data-position
         />

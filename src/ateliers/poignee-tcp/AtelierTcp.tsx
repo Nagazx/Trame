@@ -78,8 +78,19 @@ function Contenu() {
   const [selection, setSelection] = useState<number | null>(null);
   const [annonce, setAnnonce] = useState("");
 
+  /** Même texte deux fois de suite : modifié pour que la zone aria-live soit relue. */
+  function annoncer(texte: string): void {
+    setAnnonce((avant) => (avant === texte ? `${texte}\u00A0` : texte));
+  }
+
   const reduit = useMouvementReduit();
-  const affichees = useValeursAnimees(valeurs, reduit);
+  // Premier affichage (valeurs éventuellement restaurées) : pas de défilement depuis les
+  // valeurs par défaut. Passe à faux une fois la racine révélée.
+  const premierAffichage = useRef(true);
+  const affichees = useValeursAnimees(
+    valeurs,
+    reduit || premierAffichage.current,
+  );
   const segments = useMemo(() => calculerSegments(affichees), [affichees]);
 
   const chrono = useChronologie({
@@ -91,15 +102,17 @@ function Contenu() {
       if (enAvant) {
         const segment = segments[livres - 1];
         const fin = livres >= NOMBRE_SEGMENTS ? " Échange terminé." : "";
-        setAnnonce(
+        annoncer(
           `Segment ${String(livres)} sur ${String(NOMBRE_SEGMENTS)} : ` +
             `${segment.drapeaux}, ${LIBELLES_SENS[segment.sens].phrase}. ` +
             `Client ${client}, serveur ${serveur}.${fin}`,
         );
       } else {
-        setAnnonce(
-          `Retour : ${String(livres)} segment${livres > 1 ? "s" : ""} arrivé${livres > 1 ? "s" : ""}. ` +
-            `Client ${client}, serveur ${serveur}.`,
+        annoncer(
+          livres === 0
+            ? `Retour au début. Client ${client}, serveur ${serveur}.`
+            : `Retour : ${String(livres)} segment${livres > 1 ? "s" : ""} arrivé${livres > 1 ? "s" : ""}. ` +
+                `Client ${client}, serveur ${serveur}.`,
         );
       }
     },
@@ -153,6 +166,10 @@ function Contenu() {
     setPret(true);
   }, []);
 
+  useEffect(() => {
+    if (pret) premierAffichage.current = false;
+  }, [pret]);
+
   const libelleLecture = position.enMouvement
     ? "Pause"
     : termine
@@ -181,7 +198,7 @@ function Contenu() {
           }}
           onPrecedent={() => {
             if (auDebut) {
-              setAnnonce("Début de l'échange : aucun segment avant.");
+              annoncer("Début de l'échange : aucun segment avant.");
               return;
             }
             setSelection(null);
@@ -189,9 +206,7 @@ function Contenu() {
           }}
           onSuivant={() => {
             if (termine) {
-              setAnnonce(
-                "Échange terminé : utilisez Rejouer ou Réinitialiser.",
-              );
+              annoncer("Échange terminé : utilisez Rejouer ou Réinitialiser.");
               return;
             }
             setSelection(null);
@@ -200,7 +215,7 @@ function Contenu() {
           onReinitialiser={() => {
             setSelection(null);
             chrono.reinitialiser();
-            setAnnonce("Échange réinitialisé. Client CLOSED, serveur LISTEN.");
+            annoncer("Échange réinitialisé. Client CLOSED, serveur LISTEN.");
           }}
           onVitesse={(nouvelle) => {
             choisirVitesse(nouvelle);

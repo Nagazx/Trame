@@ -54,7 +54,10 @@ interface Options {
   /** Curseur de position, tenu à jour pendant la lecture. */
   curseur: RefObject<HTMLInputElement | null>;
   reduit: boolean;
-  /** Appelé quand le nombre de segments arrivés change (lecture, pas à pas), pas au curseur. */
+  /**
+   * Annonce : en avant, à chaque arrivée de segment ; en arrière (« Segment précédent »), à
+   * l'arrêt. Jamais au curseur ni à la réinitialisation.
+   */
   surPassage: (livres: number, enAvant: boolean) => void;
 }
 
@@ -87,7 +90,8 @@ export function useChronologie({
     if (livres !== livresConnus.current) {
       const enAvant = livres > livresConnus.current;
       livresConnus.current = livres;
-      if (!silencieux.current) rappel.current(livres, enAvant);
+      // En arrière, le nombre baisse dès le départ : l'annonce attend l'arrêt.
+      if (enAvant && !silencieux.current) rappel.current(livres, true);
     }
     if (curseur.current) curseur.current.value = String(segments);
     setPosition((avant) =>
@@ -105,13 +109,26 @@ export function useChronologie({
    * GSAP : constaté en dev, une pause retirée depuis son propre rappel restait active.
    */
   function atteindreArret(tl: Timeline): void {
-    if (arret.current === null) return;
-    const temps = arret.current * DUREE_SEGMENT;
-    if (tl.reversed() ? tl.time() > temps : tl.time() < temps) return;
+    const cible = arret.current;
+    if (cible === null) return;
+    const temps = cible * DUREE_SEGMENT;
+    const recul = tl.reversed();
+    if (recul ? tl.time() > temps : tl.time() < temps) return;
     arret.current = null;
     // pause(temps) ne déclenche pas d'événement (suppressEvents vrai par défaut) : pas de
     // rappel imbriqué dans celui en cours.
     tl.pause(temps);
+    if (recul && !silencieux.current) rappel.current(cible, false);
+  }
+
+  /**
+   * Vitesse choisie, dans le sens courant. GSAP code le sens dans le signe de timeScale
+   * (reversed() vaut timeScale < 0) : une vitesse positive imposée pendant un recul le
+   * ferait repartir en avant. Une transition de vitesse en cours est arrêtée.
+   */
+  function fixerVitesse(tl: Timeline): void {
+    gsap.killTweensOf(tl);
+    tl.timeScale((tl.reversed() ? -1 : 1) * vitesse.current);
   }
 
   function deplacerSansAnnonce(action: () => void): void {
@@ -135,6 +152,9 @@ export function useChronologie({
         actualiser(tl);
       },
       onReverseComplete: () => {
+        // Recul jusqu'au début : annoncé ici si l'arrêt n'a pas déjà été traité.
+        if (arret.current !== null && !silencieux.current)
+          rappel.current(0, false);
         arret.current = null;
         actualiser(tl);
       },
@@ -197,6 +217,7 @@ export function useChronologie({
             tl.restart();
           });
         } else {
+          fixerVitesse(tl);
           tl.play();
         }
         actualiser(tl);
@@ -221,6 +242,7 @@ export function useChronologie({
             : Math.floor(actuel + 1e-6);
         const cible = Math.min(depart + 1, NOMBRE_SEGMENTS);
         arret.current = cible;
+        fixerVitesse(tl);
         tl.play();
         actualiser(tl);
       });
@@ -235,6 +257,7 @@ export function useChronologie({
             : Math.ceil(actuel - 1e-6);
         const cible = Math.max(depart - 1, 0);
         arret.current = cible;
+        fixerVitesse(tl);
         tl.reverse();
         actualiser(tl);
       });
@@ -255,10 +278,11 @@ export function useChronologie({
       vitesse.current = nouvelle;
       avecTimeline((tl) => {
         gsap.killTweensOf(tl);
-        if (immediat || reduit) tl.timeScale(nouvelle);
+        const signee = (tl.reversed() ? -1 : 1) * nouvelle;
+        if (immediat || reduit) tl.timeScale(signee);
         else
           gsap.to(tl, {
-            timeScale: nouvelle,
+            timeScale: signee,
             duration: DUREE_CHANGEMENT_VITESSE,
             ease: "power1.inOut",
           });

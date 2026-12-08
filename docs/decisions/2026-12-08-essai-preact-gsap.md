@@ -34,14 +34,17 @@ l'auteur connaît) et GSAP (timelines), en gardant `echange.ts` (logique pure) i
 - Pas à pas : l'arrêt est vérifié à chaque image. Les pauses de GSAP (`addPause`) ont été
   écartées : constaté en dev, une pause retirée depuis son propre rappel restait active
   et bloquait la lecture suivante.
-- Garde-fou du build (`src/pages/ateliers/[id].astro`) étendu aux `.tsx` et aux CSS
-  Modules :
-  - autorisés : `*.module.css` (classes renommées, donc scopées) ;
-  - interdits : `:global`, `@import`, un `.css` qui n'est pas un module,
-    `dangerouslySetInnerHTML`, et la prop `style={…}`, rendue au build en attribut
-    `style`, que la CSP bloque.
+- Garde-fou du build étendu aux `.tsx` et aux CSS Modules. La logique est dans
+  `src/lib/garde-ateliers.ts` (pur, testé avec Node), appelée par
+  `src/pages/ateliers/[id].astro` :
+  - autorisés : les `*.module.css` dont chaque sélecteur contient une classe. CSS Modules
+    ne renomme que les classes : `h2`, `:root` ou `[data-x]` seuls resteraient globaux ;
+  - interdits : `:global`, `@import`, `@font-face`, un `.css` qui n'est pas un module,
+    l'insertion de HTML brut (`dangerouslySetInnerHTML`, `set:html`) et l'attribut `style`
+    sous toutes ses formes (`style="…"`, `style={…}`, `{ style: … }`,
+    `setAttribute("style", …)`), que la CSP bloquerait.
 
-  Les quatre cas ont été vérifiés.
+  Les cas ont été vérifiés avec Node, et un cas dans le vrai build.
 
 - ESLint couvre les `.tsx` : lint avec types, et règles d'accessibilité de
   `eslint-plugin-jsx-a11y-x` (déjà installé).

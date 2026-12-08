@@ -108,7 +108,7 @@
 }
 
 .curseur {
-  flex: 1;
+  flex-grow: var(--flex-remplir);
   min-width: 0;
   min-height: var(--target-min);
   margin: 0;
