@@ -1,5 +1,5 @@
 /* Corps des articles (Markdown rendu) : typographie de lecture, sections numérotées, encadrés,
-   tableaux. Importé seulement par la page d'article. */
+   tableaux. Importé seulement par les pages d'un article et d'un atelier (introduction). */
 
 .prose {
   max-width: var(--reading-width);

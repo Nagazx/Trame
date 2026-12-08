@@ -1,0 +1,75 @@
+---
+// Liste des ateliers : en-tête, puis cartes en grille. Pas de filtres : peu d'ateliers, et
+// la page reste sans JavaScript.
+import Base from "../../layouts/Base.astro";
+import CarteAtelierListe from "../../components/CarteAtelierListe.astro";
+import FilAriane from "../../components/FilAriane.astro";
+import { ateliersPublies } from "../../lib/contenu";
+
+const ateliers = await ateliersPublies();
+---
+
+<Base
+  titre="Ateliers"
+  description="Pages interactives : chaque échange s'anime, et vous modifiez les valeurs d'exemple."
+>
+  <div class="page">
+    <FilAriane parents={[{ label: "Accueil", href: "/" }]} courant="Ateliers" />
+    <header class="entete">
+      <h1>Ateliers</h1>
+      <p class="chapo">
+        Pages interactives : chaque échange s'anime, et vous modifiez les
+        valeurs d'exemple.
+      </p>
+    </header>
+    <section aria-labelledby="titre-liste-ateliers">
+      {/* h2 masqué : les titres des cartes (h3) suivent le h1 sans sauter de niveau. */}
+      <h2 id="titre-liste-ateliers" class="visuellement-masque">
+        Liste des ateliers
+      </h2>
+      {ateliers.length > 0 ? (
+        <div class="grille">
+          {ateliers.map((atelier) => (
+            <CarteAtelierListe atelier={atelier} />
+          ))}
+        </div>
+      ) : (
+        <p class="vide">Aucun atelier publié pour l'instant.</p>
+      )}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .entete {
+    margin-bottom: var(--space-7);
+  }
+
+  .chapo {
+    max-width: var(--lead-width);
+    margin: var(--space-4) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-lead);
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--card-min), 100%), 1fr)
+    );
+    gap: var(--space-5);
+  }
+
+  .vide {
+    margin: 0;
+    padding: var(--space-7) var(--space-5);
+    border: var(--line) dashed var(--border-input);
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

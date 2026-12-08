@@ -25,6 +25,14 @@ export async function ateliersPublies(): Promise<
   return ateliers.sort((a, b) => a.data.nom.localeCompare(b.data.nom, "fr"));
 }
 
+/** Articles visibles qui renvoient vers cet atelier (lien inverse du champ `atelier`). */
+export async function articlesAssocies(
+  atelier: CollectionEntry<"ateliers">,
+): Promise<CollectionEntry<"articles">[]> {
+  const articles = await articlesPublies();
+  return articles.filter((a) => a.data.atelier?.id === atelier.id);
+}
+
 /** Temps de lecture estimé, en minutes (≈ 200 mots/min), au moins 1. */
 export function minutesDeLecture(corps: string | undefined): number {
   const mots = corps?.trim().split(/\s+/).filter(Boolean).length ?? 0;
@@ -118,13 +126,16 @@ export async function atelierAssocie(
 }
 
 /**
- * Fait échouer le build si le corps d'un article utilise un encadré inconnu
- * (ex. data-encadre="tests" au lieu de "teste") : sinon il s'afficherait sans style ni titre.
+ * Fait échouer le build si le corps d'un article ou d'un atelier (introduction) utilise un
+ * encadré inconnu (ex. data-encadre="tests" au lieu de "teste") : sinon il s'afficherait sans
+ * style ni titre.
  */
-export function verifierEncadres(article: CollectionEntry<"articles">): void {
+export function verifierEncadres(
+  entree: CollectionEntry<"articles"> | CollectionEntry<"ateliers">,
+): void {
   const autorises: readonly string[] = ENCADRES;
   // Le code (blocs ``` ou ~~~, code en ligne) peut montrer la syntaxe sans l'utiliser : ignoré.
-  const texte = (article.body ?? "")
+  const texte = (entree.body ?? "")
     .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
     .replace(/`[^`\n]*`/g, "");
   // Toutes les écritures de l'attribut : "x", 'x', x, ou attribut nu (valeur vide).
@@ -136,7 +147,7 @@ export function verifierEncadres(article: CollectionEntry<"articles">): void {
     const type = groupes.find((g) => g !== undefined) ?? "";
     if (!autorises.includes(type)) {
       throw new Error(
-        `Article « ${article.id} » : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,
+        `${entree.collection}/${entree.id} : encadré « ${type} » inconnu (attendus : ${ENCADRES.join(", ")}).`,
       );
     }
   }
