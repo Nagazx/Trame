@@ -1,6 +1,6 @@
 # Essai : Preact et GSAP pour les ateliers
 
-Date : 2026-12-08 · Statut : essai (branche `chore/essai-preact-gsap`), décision à prendre
+Date : 2026-12-08 · Statut : accepté (essai concluant, adopté par l'auteur le 2026-12-08)
 
 ## Contexte
 
@@ -62,7 +62,7 @@ l'auteur connaît) et GSAP (timelines), en gardant `echange.ts` (logique pure) i
   d'initialisation de la version précédente retirait un élément avant le script, ce qui
   n'a plus de sens quand Preact produit lui-même le HTML.
 
-## Conséquences si on adopte
+## Conséquences
 
 - Les prochains ateliers s'écrivent en `.tsx`, avec des hooks et une timeline GSAP. La
   logique pure reste dans des modules `.ts` testables avec Node.
@@ -70,7 +70,9 @@ l'auteur connaît) et GSAP (timelines), en gardant `echange.ts` (logique pure) i
   affiché.
 - GSAP est sous licence propriétaire (« Standard No Charge » de Webflow) : gratuite,
   usage commercial compris, mais modifiable par son éditeur.
-- AGENTS.md (« Logique des scripts … dans des modules `.ts` ») reste valable. Il faudrait
-  y mentionner les îlots Preact et les CSS Modules.
-- Si on n'adopte pas : la branche est abandonnée. L'atelier TCP sans framework reste
-  celui de `feat/atelier-tcp`.
+- AGENTS.md mentionne désormais les îlots Preact, GSAP et les CSS Modules pour les
+  ateliers. La règle des modules `.ts` importés par un `<script>` reste valable pour les
+  pages de navigation.
+- La version sans framework de l'atelier TCP (`2026-12-08-atelier-tcp.md`) est remplacée.
+  Sa note reste valable pour les sources, la plage de longueur et l'écriture de `--avance`
+  par le CSSOM, désormais faite par GSAP.

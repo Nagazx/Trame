@@ -44,8 +44,12 @@ ressources, à propos. Ton : carnet d'ingénieur, personnel, honnête sur ce qui
 - JavaScript dans les ateliers (îlots) et, en amélioration progressive, sur les pages de
   navigation (ex. filtres de la liste des articles). La page d'un article reste sans JS, et
   une page de navigation reste utilisable sans JS (contenu complet, filtres en plus).
-- Logique des scripts (ateliers, navigation) dans des modules `.ts` importés par le `<script>`
-  du composant : les `<script>` des `.astro` ne bénéficient pas du lint avec types (promesses
+- Ateliers : îlots Preact (`.tsx`, `client:*`) et animations GSAP (timelines). Logique pure
+  (calculs, règles du protocole) dans des modules `.ts` sans DOM, testables avec Node.
+  Styles en CSS Modules (`*.module.css`), jamais de prop `style` ni de
+  `dangerouslySetInnerHTML` : le build échoue (`docs/decisions/2026-12-08-essai-preact-gsap.md`).
+- Navigation : logique des scripts dans des modules `.ts` importés par le `<script>` du
+  composant : les `<script>` des `.astro` ne bénéficient pas du lint avec types (promesses
   non attendues, etc.).
 - Accessibilité : contrastes AA, navigation clavier, `alt` sur les images, titres hiérarchisés.
 
