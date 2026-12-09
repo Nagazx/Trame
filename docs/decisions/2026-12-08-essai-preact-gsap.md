@@ -35,8 +35,11 @@ l'auteur connaît) et GSAP (timelines), en gardant `echange.ts` (logique pure) i
   écartées : constaté en dev, une pause retirée depuis son propre rappel restait active
   et bloquait la lecture suivante.
 - Garde-fou du build étendu aux `.tsx` et aux CSS Modules. La logique est dans
-  `src/lib/garde-ateliers.ts` (pur, testé avec Node), appelée par
-  `src/pages/ateliers/[id].astro` :
+  `src/lib/garde-ateliers.ts` (pur, testé avec Node), appliquée à toutes les sources par
+  `src/lib/verifier-ateliers.ts`. Celui-ci est appelé par `src/pages/ateliers/index.astro`,
+  toujours générée, et par `[id].astro`. Corrigé après coup : appelé seulement depuis
+  `[id].astro`, le contrôle ne tournait pas quand tous les ateliers étaient en brouillon
+  (aucune page d'atelier générée). Règles :
   - autorisés : les `*.module.css` dont chaque sélecteur contient une classe. CSS Modules
     ne renomme que les classes : `h2`, `:root` ou `[data-x]` seuls resteraient globaux ;
   - interdits : `:global`, `@import`, `@font-face`, un `.css` qui n'est pas un module,
