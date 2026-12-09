@@ -5,6 +5,11 @@ import Base from "../../layouts/Base.astro";
 import CarteAtelierListe from "../../components/CarteAtelierListe.astro";
 import FilAriane from "../../components/FilAriane.astro";
 import { ateliersPublies } from "../../lib/contenu";
+import { verifierSourcesAteliers } from "../../lib/verifier-ateliers";
+
+// Page toujours générée, même sans atelier publié : le garde-fou des sources d'ateliers
+// (brouillons compris) tourne donc à chaque build.
+verifierSourcesAteliers();
 
 const ateliers = await ateliersPublies();
 ---
