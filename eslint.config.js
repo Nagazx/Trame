@@ -5,15 +5,16 @@ import astro from "eslint-plugin-astro";
 import nounsanitized from "eslint-plugin-no-unsanitized";
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import markdown from "@eslint/markdown";
+import jsxA11y from "eslint-plugin-jsx-a11y-x";
 
 export default defineConfig([
   // node_modules/ et .git/ sont déjà ignorés par défaut par ESLint.
   // jsx.d.ts : simple déclaration de type, réservée au lint des .astro (voir tsconfig.eslint.json).
   globalIgnores(["dist/", ".astro/", "jsx.d.ts"]),
 
-  // Code : JS, TS et frontmatter/scripts des composants Astro.
+  // Code : JS, TS, composants Preact (.tsx) et frontmatter/scripts des composants Astro.
   {
-    files: ["**/*.{js,mjs,ts,astro}"],
+    files: ["**/*.{js,mjs,ts,tsx,astro}"],
     extends: [
       js.configs.recommended,
       // Lint avec types (recommandation typescript-eslint) : attrape les promesses
@@ -42,6 +43,12 @@ export default defineConfig([
       // Toute désactivation doit dire pourquoi : `// eslint-disable-next-line règle -- raison`.
       "@eslint-community/eslint-comments/require-description": "error",
     },
+  },
+  {
+    // Composants Preact des ateliers : mêmes règles d'accessibilité que les .astro
+    // (configuration plate fournie par eslint-plugin-jsx-a11y-x, voir son README).
+    files: ["**/*.tsx"],
+    extends: [jsxA11y.configs.recommended],
   },
   {
     // astro-eslint-parser ne gère pas `projectService` : tsconfig dédié au lint, qui ajoute
